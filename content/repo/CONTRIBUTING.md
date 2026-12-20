@@ -55,6 +55,7 @@ Rincian ada di [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md).
 - Dokumentasi wajib Bahasa Indonesia. Nama teknis (USB, FTDI, CH340, CP210x, K-Line, ECU, ECM, DTC, PID, TX/RX, API, nama class/function/package) tetap dipertahankan.
 - Perubahan perilaku harus memperbarui dokumen terkait di `docs/`.
 - Perubahan status rekonstruksi harus memperbarui [audit/RECONSTRUCTION_STATUS.md](audit/RECONSTRUCTION_STATUS.md).
+- Berkas test baru, jumlah `@Test` yang berubah, atau berkas tertrack baru harus diikuti `py tools/check_repo_claims.py` yang **LULUS**. Guard itu membandingkan angka `docs/TESTING_GUIDE.md` dan `PUBLICATION_MANIFEST.md` dengan source serta `git ls-files`, sehingga dokumen tidak boleh diperbarui dengan angka perkiraan.
 - Jangan menyalin laporan internal Application Layer atau Security/Integrity ke arsip publikasi.
 
 ## 6. Menambahkan kendaraan, profil ECU, atau MAP
