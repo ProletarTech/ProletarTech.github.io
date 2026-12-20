@@ -1,0 +1,12 @@
+{
+  "name": "proletartech-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Situs dokumentasi dan demo ProletarTech (GitHub Pages).",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node --check build.mjs && node build.mjs"
+  }
+}

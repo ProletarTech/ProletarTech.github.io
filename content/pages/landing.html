@@ -1,0 +1,181 @@
+<section class="hero">
+  <svg class="trace" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,238 C210,238 250,238 320,120 C360,44 420,44 470,120 C520,196 560,196 610,196 L1200,196"
+          fill="none" stroke="rgba(240,211,154,.34)" stroke-width="1.4"/>
+    <path d="M0,268 L520,268 C560,268 585,268 610,222 C640,168 690,168 720,222 C750,272 790,272 840,272 L1200,272"
+          fill="none" stroke="rgba(110,169,236,.26)" stroke-width="1.2"/>
+    <circle class="pulse" cx="470" cy="120" r="4" fill="#F0D39A"/>
+    <circle class="pulse" cx="720" cy="222" r="3.4" fill="#6EA9EC"/>
+  </svg>
+  <div class="hero-inner">
+    <p class="eyebrow">ProletarTech · teknologi ECU dua arah</p>
+    <h1>Membaca ECU sepeda motor lewat jalur <em>K-Line</em>, dengan bukti yang tercatat.</h1>
+    <p class="lede">Satu projek dengan tiga permukaan: pustaka Kotlin untuk Android, utilitas desktop Windows,
+      dan pemindai yang berjalan di browser. Semuanya berbagi mesin penafsir yang sama — dan setiap
+      klaim di dokumentasinya membawa label status sumbernya.</p>
+    <ul class="hero-scope">
+      <li>Protokol K-Line 5 baud</li>
+      <li>Identifikasi ECM</li>
+      <li>Permintaan &amp; penafsiran DTC</li>
+      <li>Live data dan HUD</li>
+      <li>Analisis ROM read-only</li>
+      <li>Verifikasi checksum</li>
+    </ul>
+    <div class="cta">
+      <a class="btn btn-primary" href="/docs/">Baca dokumentasi</a>
+      <a class="btn btn-ghost" href="/demo/">Coba demo browser</a>
+      <a class="btn btn-ghost" href="/boundary/">Lihat batas publikasi</a>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <p class="kicker">Ukuran projek</p>
+  <h2 class="band-title">Angka yang dapat diperiksa ulang</h2>
+  <p class="band-note">Semua bilangan berikut dihitung dari berkas sumber di repository, bukan dari perkiraan.</p>
+  <div class="stats">
+    <div class="stat"><b>51.301</b><span>baris Kotlin pada <code>core</code> dan <code>app</code></span></div>
+    <div class="stat"><b>52.399</b><span>baris C# pada utilitas desktop</span></div>
+    <div class="stat"><b>24</b><span>dokumen teknis</span></div>
+    <div class="stat"><b>6</b><span>laporan audit</span></div>
+    <div class="stat"><b>236</b><span>pemeriksaan mandiri desktop, lulus</span></div>
+  </div>
+</section>
+
+<section class="band">
+  <p class="kicker">Tiga permukaan, satu mesin</p>
+  <h2 class="band-title">Yang dibangun di sini</h2>
+  <div class="pillars">
+    <article class="pillar" style="--tone:#F0D39A">
+      <h3>Pustaka inti Kotlin</h3>
+      <p class="tag">Modul <code>:core</code></p>
+      <ul>
+        <li><b>Komunikasi</b><span>transport serial, wake pulse, echo filter, timeout, retry</span></li>
+        <li><b>Protokol</b><span>menyusun dan memvalidasi frame K-Line</span></li>
+        <li><b>Diagnostik</b><span>permintaan DTC, penafsiran, identitas ECM</span></li>
+        <li><b>Data</b><span>penguraian live data dan decoding sensor</span></li>
+        <li><b>Uji</b><span>unit test dan fixture sintetis</span></li>
+      </ul>
+    </article>
+    <article class="pillar" style="--tone:#6EA9EC">
+      <h3>Utilitas desktop</h3>
+      <p class="tag">Windows · .NET Framework 4.0</p>
+      <ul>
+        <li><b>Telemetri</b><span>gelombang langsung, HUD, panel status</span></li>
+        <li><b>Katalog</b><span>ecm database, frame, kandidat live data</span></li>
+        <li><b>Konverter</b><span>format berkas dan penataan ulang data</span></li>
+        <li><b>Garasi</b><span>kerja luring atas berkas yang sudah dibaca</span></li>
+        <li><b>Antarmuka</b><span>palet gelap konsisten dan gerak halus</span></li>
+      </ul>
+    </article>
+    <article class="pillar" style="--tone:#5DC4B1">
+      <h3>Pemindai browser</h3>
+      <p class="tag">Web Serial API · tanpa instalasi</p>
+      <ul>
+        <li><b>Seri</b><span>sambungkan adapter, kirim frame, lihat balasan</span></li>
+        <li><b>Langsung</b><span>panel live data dan HUD di peramban</span></li>
+        <li><b>DTC</b><span>permintaan kode gangguan dan pemakaiannya</span></li>
+        <li><b>Uji</b><span>decoder dan katalog profil ikut diuji otomatis</span></li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section class="band">
+  <p class="kicker">Cara kerja</p>
+  <h2 class="band-title">Alur satu sesi baca</h2>
+  <p class="band-note">Jalur yang sama dipakai ketiga permukaan. Tidak ada langkah yang menulis ROM pada alur ini.</p>
+  <div class="flow">
+    <div class="flow-step"><i>01</i><b>Buka jalur</b><p>Wake pulse, sinkronisasi, penetapan sesi.</p></div>
+    <div class="flow-step"><i>02</i><b>Identifikasi</b><p>Read ID, pencocokan nomor bagian dan ECM ID.</p></div>
+    <div class="flow-step"><i>03</i><b>Baca DTC</b><p>Permintaan kode, tafsir, lampirkan konteks.</p></div>
+    <div class="flow-step"><i>04</i><b>Pantau</b><p>Siklus live data, urai bayte, seri nilai.</p></div>
+    <div class="flow-step"><i>05</i><b>Analisis</b><p>Bandingkan berkas, petakan tabel, cari selisih.</p></div>
+    <div class="flow-step"><i>06</i><b>Verifikasi</b><p>Hitung ulang checksum, tandai ketidakcocokan.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <p class="kicker">Status bukti</p>
+  <h2 class="band-title">Apa yang sudah terbukti, apa yang belum</h2>
+  <p class="band-note">Ditulis apa adanya. Tidak ada klaim kompatibilitas kendaraan; sebagian besar keluarga
+    ECM masih berstatus belum terselesaikan dan tidak ada frame yang dikarang untuk menutupinya.</p>
+  <ul class="status-list">
+    <li><b>Baseline generik PGM-FI (<code>0x72</code>)</b>
+      <span class="badge badge-warn">Reconstructed</span>
+      <small>Lulus unit test dan fixture sintetis. Belum diuji pada ECU fisik.</small></li>
+    <li><b>Parser live data generik</b>
+      <span class="badge badge-info">Teruji</span>
+      <small>Struktur tabel dan contoh 0x7A diuji otomatis; katalog proprietary ditarik.</small></li>
+    <li><b>Verifikasi checksum</b>
+      <span class="badge badge-warn">Reconstructed</span>
+      <small>Algoritma dan offset didokumentasikan; lintas keluarga belum lengkap.</small></li>
+    <li><b>Keihin H99B &amp; KWP K-Line</b>
+      <span class="badge badge-dim">Unresolved</span>
+      <small>Modul referensi ditemukan; konstanta dan subfungsi belum terbukti.</small></li>
+    <li><b>Denso &amp; Shindengen H99B</b>
+      <span class="badge badge-dim">Unresolved</span>
+      <small>Enum family ada, frame belum direkonstruksi.</small></li>
+    <li><b>Jalur tulis ROM</b>
+      <span class="badge badge-dim">Di luar cakupan</span>
+      <small>Sengaja di luar cakupan dokumentasi dan contoh.</small></li>
+  </ul>
+</section>
+
+<section class="band">
+  <p class="kicker">Demo</p>
+  <h2 class="band-title">Pemindai yang berjalan di peramban</h2>
+  <p class="band-note">Panel berikut hanya <b>simulasi tampilan</b> untuk menunjukkan bentuk antarmuka. Nilainya
+    tidak bersumber dari ECU mana pun. Untuk membaca perangkat sungguhan, buka halaman demo dan sambungkan adapter.</p>
+  <div class="demo-frame">
+    <div class="demo-bar"><i></i><i></i><i></i><span>proletartech · pemindai sesi baca-saja</span></div>
+    <div class="demo-body">
+      <div class="gauge"><label>Putaran</label><output data-sim="rpm">—</output><small>rpm</small>
+        <svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" stroke="#F0D39A" stroke-width="1.6" points=""/></svg></div>
+      <div class="gauge"><label>Kecepatan</label><output data-sim="speed">—</output><small>km/j</small>
+        <svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" stroke="#6EA9EC" stroke-width="1.6" points=""/></svg></div>
+      <div class="gauge"><label>Suhu mesin</label><output data-sim="tp">—</output><small>°C</small>
+        <svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" stroke="#5DC4B1" stroke-width="1.6" points=""/></svg></div>
+      <div class="gauge"><label>Waktu injeksi</label><output data-sim="inj">—</output><small>ms</small>
+        <svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" stroke="#CCB077" stroke-width="1.6" points=""/></svg></div>
+      <div class="gauge"><label>Maju pengapian</label><output data-sim="spark">—</output><small>° sebelum TMA</small>
+        <svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" stroke="#E2BA80" stroke-width="1.6" points=""/></svg></div>
+    </div>
+  </div>
+  <p class="hint" style="margin-top:16px">Sumber dan perilaku halaman demo dijelaskan di
+    <a class="xref" href="/docs/live-data-engine/">Live Data Engine</a> dan
+    <a class="xref" href="/docs/sensor-decoding/">Sensor Decoding</a>.</p>
+</section>
+
+<section class="band">
+  <p class="kicker">Mulai membaca</p>
+  <h2 class="band-title">Dokumen yang paling sering dibuka</h2>
+  <div class="cards">
+    <a class="card" href="/docs/build-guide/"><h3>Panduan build</h3><p>Prasyarat, langkah build, dan batas environment tanpa Gradle Wrapper.</p></a>
+    <a class="card" href="/docs/communication-flow/"><h3>Alur komunikasi</h3><p>Dari wake pulse sampai balasan valid, beserta titik gagalnya.</p></a>
+    <a class="card" href="/docs/kline-protocol/"><h3>Protokol K-Line</h3><p>Timing, alamat, dan aturan frame yang dipakai mesin komunikasi.</p></a>
+    <a class="card" href="/docs/ecm-database-schema/"><h3>Skema database ECM</h3><p>Field, aturan identitas, dan mengapa lebih dari satu kandidat berarti ambigu.</p></a>
+    <a class="card" href="/docs/testing-guide/"><h3>Panduan uji</h3><p>Cara menjalankan unit test, fixture, dan validator dataset.</p></a>
+    <a class="card" href="/docs/usb-adapter-guide/"><h3>Panduan adapter USB</h3><p>Penyambungan adapter, tingkat sinyal, dan kesalahan yang sering muncul.</p></a>
+  </div>
+  <p><a class="btn btn-ghost" href="/docs/">Lihat seluruh 24 dokumen →</a></p>
+</section>
+
+<section class="band">
+  <div class="split">
+    <div class="callout">
+      <h3>Yang sengaja tidak ada di sini</h3>
+      <p>Repository ini tidak mengunggah APK, arsip analisis, database kendaraan nyata, berkas MAP pihak ketiga,
+        firmware, keystore, atau kredensial. Katalog Live Data bawaan dikosongkan, dan workflow tulis ROM tidak
+        disertakan.</p>
+      <p style="margin-top:10px"><a class="xref" href="/boundary/">Rincian batas publikasi →</a></p>
+    </div>
+    <div class="callout" style="border-left-color:#8ECDA2">
+      <h3>Kontribusi yang diterima</h3>
+      <p>Yang paling berguna: hasil pengamatan berformat, fixture frame mentah tanpa data pribadi, koreksi
+        dokumentasi, dan laporan ketidakcocokan checksum. Sertakan perintah, perangkat, dan hasilnya.</p>
+      <p style="margin-top:10px"><a class="xref" href="/contribute/">Cara berkontribusi →</a> ·
+        <a class="xref" href="/docs/dataset-contribution/">Aturan dataset</a></p>
+    </div>
+  </div>
+</section>

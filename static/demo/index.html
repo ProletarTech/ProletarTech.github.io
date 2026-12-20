@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ProletarTech - Honda K-Line ECU Scanner</title>
+  <meta name="description" content="Identifikasi ECU Honda melalui K-Line dengan katalog profil referensi. Live data dan DTC tetap dibatasi pada model yang tervalidasi.">
+  <link rel="icon" type="image/png" href="../branding/proletartech-logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-mark brand-logo" src="../branding/proletartech-logo.png" alt="" aria-hidden="true">
+      <div>
+        <strong>ProletarTech</strong>
+        <span>HONDA K-LINE</span>
+      </div>
+    </div>
+    <nav id="nav" aria-label="Navigasi utama">
+      <button class="nav-item active" data-view="serial">Scanner</button>
+      <button class="nav-item" data-view="live">Live View</button>
+      <button class="nav-item" data-view="hud">HUD</button>
+      <button class="nav-item" data-view="dtc">Baca DTC</button>
+    </nav>
+    <div class="release">KATALOG <span>PROFIL ECU</span></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">HONDA K-LINE · IDENTIFIKASI ECU</p>
+        <h1 id="pageTitle">Scanner</h1>
+      </div>
+      <div class="status-pills">
+        <span class="pill warn" id="adapterBadge">Adapter belum terhubung</span>
+        <span class="pill warn" id="profileBadge">Belum scan ECU</span>
+      </div>
+    </header>
+
+    <section id="hud" class="view">
+      <article class="card hud-card">
+        <div class="hud-toolbar">
+          <div>
+            <p class="eyebrow">PROLETARTECH · HUD K25G</p>
+            <p id="hudLiveState" class="hud-live-state" data-state="waiting" role="status" aria-live="polite">Menunggu profil dan data live</p>
+          </div>
+          <div class="hud-actions">
+            <button id="readDtcHud" disabled>Baca DTC</button>
+            <button id="hudMirror" aria-pressed="false">Mode cermin</button>
+          </div>
+        </div>
+
+        <div id="hudDisplay" class="hud-display">
+          <div class="hud-shift-wrap">
+            <div class="hud-shift-label"><span>RPM</span><span>Skala visual 0–10.000 · bukan batas ECU</span></div>
+            <div id="hudShiftBar" class="hud-shift-bar" role="meter" aria-label="Indikator skala RPM" aria-valuemin="0" aria-valuemax="10000" aria-valuenow="0" aria-valuetext="Belum ada data RPM">
+              <span class="hud-shift-segment"></span><span class="hud-shift-segment"></span><span class="hud-shift-segment"></span><span class="hud-shift-segment"></span><span class="hud-shift-segment"></span>
+              <span class="hud-shift-segment"></span><span class="hud-shift-segment"></span><span class="hud-shift-segment"></span><span class="hud-shift-segment"></span><span class="hud-shift-segment"></span>
+              <span class="hud-shift-segment"></span><span class="hud-shift-segment"></span><span class="hud-shift-segment"></span><span class="hud-shift-segment"></span><span class="hud-shift-segment"></span>
+              <span class="hud-shift-segment"></span><span class="hud-shift-segment"></span><span class="hud-shift-segment"></span><span class="hud-shift-segment"></span><span class="hud-shift-segment"></span>
+            </div>
+          </div>
+
+          <div class="hud-dashboard">
+            <div class="hud-lane">
+              <article id="hudEctCard" class="hud-metric" data-status="waiting-for-data">
+                <span class="hud-metric-label">Suhu mesin · K25G</span>
+                <div class="hud-metric-reading"><strong id="hudEct">—</strong><small>°C</small></div>
+                <span id="hudEctStatus" class="hud-evidence">Menunggu data live</span>
+              </article>
+              <article id="hudBatteryCard" class="hud-metric" data-status="waiting-for-data">
+                <span class="hud-metric-label">Baterai</span>
+                <div class="hud-metric-reading"><strong id="hudBattery">—</strong><small>V</small></div>
+                <span id="hudBatteryStatus" class="hud-evidence">Menunggu data live</span>
+              </article>
+              <article id="hudIgnitionCard" class="hud-metric" data-status="waiting-for-data">
+                <span class="hud-metric-label">Pengapian</span>
+                <div class="hud-metric-reading"><strong id="hudIgnition">—</strong><small>° BTDC</small></div>
+                <span id="hudIgnitionStatus" class="hud-evidence">Menunggu data live</span>
+              </article>
+            </div>
+
+            <div class="hud-core">
+              <div id="hudRpmGauge" class="hud-rpm-gauge" role="meter" aria-label="RPM" aria-valuemin="0" aria-valuemax="10000" aria-valuenow="0" aria-valuetext="Belum ada data RPM">
+                <svg viewBox="0 0 220 220" aria-hidden="true">
+                  <circle class="hud-rpm-track" cx="110" cy="110" r="88"></circle>
+                  <circle id="hudRpmArc" class="hud-rpm-arc" cx="110" cy="110" r="88"></circle>
+                </svg>
+                <div class="hud-rpm-readout">
+                  <span class="hud-metric-label">ENGINE RPM</span>
+                  <strong id="hudRpm">—</strong>
+                  <small>rpm</small>
+                  <span id="hudRpmStatus" class="hud-evidence">Menunggu data live</span>
+                </div>
+              </div>
+              <div id="hudSpeedCard" class="hud-speed" data-status="waiting-for-data">
+                <strong id="hudSpeed">—</strong><span>km/h</span>
+                <small id="hudSpeedStatus" class="hud-evidence">Menunggu data live</small>
+              </div>
+            </div>
+
+            <div class="hud-lane">
+              <article id="hudTpsCard" class="hud-metric" data-status="waiting-for-data">
+                <span class="hud-metric-label">Throttle · TPS capture</span>
+                <div class="hud-metric-reading"><strong id="hudTps">—</strong><small>%</small></div>
+                <span id="hudTpsStatus" class="hud-evidence">Menunggu data live</span>
+              </article>
+              <article id="hudInjectorCard" class="hud-metric" data-status="waiting-for-data">
+                <span class="hud-metric-label">Durasi injektor</span>
+                <div class="hud-metric-reading"><strong id="hudInjector">—</strong><small>ms</small></div>
+                <span id="hudInjectorStatus" class="hud-evidence">Menunggu data live</span>
+              </article>
+              <article id="hudDutyCard" class="hud-metric hud-metric-estimate" data-status="estimate">
+                <span class="hud-metric-label">Duty · estimasi</span>
+                <div class="hud-metric-reading"><strong id="hudDuty">—</strong><small>%</small></div>
+                <span id="hudDutyStatus" class="hud-evidence">Perlu RPM dan durasi injektor terverifikasi</span>
+              </article>
+              <article id="hudModeCard" class="hud-metric" data-status="waiting-for-data">
+                <span class="hud-metric-label">Byte 14 · raw</span>
+                <div class="hud-metric-reading"><strong id="hudMode">—</strong><small>raw</small></div>
+                <span id="hudModeStatus" class="hud-evidence">Arti belum diketahui</span>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-aux-grid" aria-label="Sensor tambahan dari tabel 0x20">
+          <article id="hudO2Card" class="hud-metric" data-status="waiting-for-data">
+            <span class="hud-metric-label">O2 · tegangan</span>
+            <div class="hud-metric-reading"><strong id="hudO2">—</strong><small>V</small></div>
+            <span id="hudO2Status" class="hud-evidence">Menunggu tabel 0x20</span>
+          </article>
+          <article id="hudStftCard" class="hud-metric" data-status="waiting-for-data">
+            <span class="hud-metric-label">STFT · ratio</span>
+            <div class="hud-metric-reading"><strong id="hudStft">—</strong><small>x</small></div>
+            <span id="hudStftStatus" class="hud-evidence">Menunggu tabel 0x20</span>
+          </article>
+          <article id="hudHeaterCard" class="hud-metric" data-status="waiting-for-data">
+            <span class="hud-metric-label">Heater O2</span>
+            <div class="hud-metric-reading"><strong id="hudHeater">—</strong><small>V</small></div>
+            <span id="hudHeaterStatus" class="hud-evidence">Menunggu tabel 0x20</span>
+          </article>
+        </div>
+
+        <p class="hud-caveat">Nilai berasal dari profil live K25G yang cocok; status live/stale dan bukti ditampilkan per sensor. O2/STFT/heater tabel 0x20 hanya referensi kandidat lintas-model, belum diverifikasi khusus K25G; tabel 0xD1 tetap raw di Live View. Duty adalah estimasi dengan asumsi satu injeksi per dua putaran; bukan spesifikasi atau batas pabrikan. Kecepatan dan suhu mengikuti rumus profil/capture, bukan rumus universal.</p>
+
+        <article class="hud-dtc-panel">
+          <div class="hud-dtc-heading">
+            <div><p class="eyebrow">DIAGNOSTIK ECU</p><h2>DTC aktif · halaman 0x74/01</h2></div>
+            <div id="hudDtcBadge" class="hud-dtc-badge" data-status="unknown"><span aria-hidden="true"></span><strong id="hudDtcHeadline">Belum dibaca</strong></div>
+          </div>
+          <div id="hudDtcResults" class="hud-dtc-results" role="status" aria-live="polite">Jalankan pembacaan DTC untuk memperbarui status ECU. Ini tidak membaca lampu MIL fisik di panel motor.</div>
+        </article>
+        <div class="hud-footer">
+          <span id="hudModeStatusNote">Mode ECU tidak ditafsirkan; byte mentah ditampilkan saja.</span>
+          <button id="hudOpenLive">Buka detail Live View</button>
+        </div>
+      </article>
+    </section>
+
+    <section id="dtc" class="view">
+      <div class="grid-two">
+        <article class="card">
+          <div class="card-head"><h3>DTC · ECU teridentifikasi</h3><span class="badge">BACA SAJA</span></div>
+          <p class="muted">Setelah ID ECU cocok dengan profil referensi, aplikasi mengizinkan percobaan baca current DTC Honda K-Line <code>72 05 74 01 14</code>. Dukungan frame/arti kode dapat berbeda per ECU; timeout atau frame rusak tidak dianggap DTC kosong. Hapus DTC tetap khusus K25G-611.</p>
+          <button class="primary" id="readDtcPage" disabled>Baca DTC dari ECU</button>
+          <pre id="dtcRequest" class="code">Adapter belum terhubung.</pre>
+        </article>
+        <article class="card">
+          <div class="card-head"><h3>Hasil DTC</h3></div>
+          <div id="dtcResult" class="result-list">Belum ada pembacaan ECU.</div>
+        </article>
+      </div>
+      <article class="card danger-card">
+        <div class="card-head"><h3>Hapus DTC</h3><span class="badge danger">MENGHILANGKAN BUKTI DIAGNOSIS</span></div>
+        <p class="muted">Mengirim hanya request pada referensi Honda K-Line <code>72 05 60 01 28</code>. Simpan/catat DTC terlebih dahulu. Perintah hanya aktif setelah signature K25G cocok dan perlu konfirmasi setiap kali.</p>
+        <label class="clear-confirm"><input type="checkbox" id="clearDtcConfirm"> Saya sudah mencatat DTC dan mengizinkan penghapusan.</label>
+        <button class="danger-button" id="clearDtcHardware" disabled>Hapus DTC K25G</button>
+        <pre id="clearDtcResult" class="result">Belum ada perintah hapus DTC yang dikirim.</pre>
+      </article>
+    </section>
+
+    <section id="live" class="view">
+      <article class="card diag-window">
+        <div class="card-head diag-title">
+          <div><p class="eyebrow">LIVE DIAGNOSIS</p><h3>Data ECU</h3></div>
+          <span class="badge warn" id="liveStatus">BELUM ADA PROFIL</span>
+        </div>
+        <details class="evidence-details">
+          <summary>Profil, perhitungan, dan sumber bukti</summary>
+          <p class="muted">Profil khusus capture Scoopy FI 2015 K25G dengan signature ECU <code>0101D30F01</code>. Konversi utama tabel 0x17 mengikuti kode ESP32 pengguna (<a href="https://github.com/AutotronicCommunity/scantoolHondaEsp32/blob/6d3a8e06af9ac262833ddc8bde4cc7d773e9dd98/ESP32_SCANTOOL.ino" target="_blank" rel="noopener noreferrer">sumber publik</a>), tetapi repositori itu tidak menyebut model motor. TPS2, INJ /200, IAC, dan O2/AFR tabel 0x17 dari <a href="https://github.com/singgihsujiatmoko/KLine_Diagnose_MotorCycle/blob/b5d8d1fac9c64328e160860e4a05e4484b150ac5/ScanTool.cs" target="_blank" rel="noopener noreferrer">KLine_Diagnose_MotorCycle</a> adalah kandidat Honda K-Line generik yang ditampilkan sebagai pembanding. O2/STFT tabel 0x20 memakai <a href="https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/src/frames/data.py" target="_blank" rel="noopener noreferrer">referensi HondaECU-1</a> untuk model lain. Pemilik mengonfirmasi angka capture untuk unitnya sendiri; ini bukan klaim universal. Live View membaca tabel 0x17, 0x11, 0x20, dan 0xD1; 0x11/0xD1 tetap raw, dan respons kosong 0x11 <code>02 05 71 11 77</code> menjadi fallback. Tabel 0x10 yang hanya muncul pada <a href="https://github.com/andreibaw/Honda_K-Line_KWP2000/blob/f3bd42ff438e840e4da3802dd5038a195f3d67be/README.md" target="_blank" rel="noopener noreferrer">referensi Honda CBR600RR</a> tidak dikirim ke K25G.</p>
+        </details>
+        <p class="notice">Pemilik mengonfirmasi angka pada capture benar untuk kendaraannya. Konfirmasi berlaku untuk capture/unit ini saja; perhitungan referensi tetap ditampilkan terpisah dan tidak menjadi klaim universal. Status ECU 0xFF berarti nilai tidak tersedia, bukan diagnosis kerusakan fisik sensor.</p>
+        <div class="live-profile-controls">
+          <span class="muted">Profil capture K25G dimuat otomatis setelah ID ECU cocok; polling tetap dimulai manual.</span>
+          <button id="loadCapturedProfile" disabled>Muat ulang profil K25G</button>
+        </div>
+        <p id="liveProfileInfo" class="muted">Scan ECU dan cocokkan signature K25G sebelum memuat profil live.</p>
+        <div id="liveTelemetry" class="live-data-tables">
+          <section class="diag-table-panel">
+            <header><strong>Data capture K25G · tabel 0x17</strong><span id="analogMappedCount">0 valid</span></header>
+            <div class="diag-table-scroll">
+              <table class="diag-table">
+                <thead><tr><th>#</th><th>Parameter</th><th>Value</th><th>Status</th></tr></thead>
+                <tbody id="liveAnalogRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <div class="live-chart-panel">
+          <div class="live-chart-heading"><strong>Grafik Live</strong><span id="liveChartLegend">RPM · TPS raw</span></div>
+          <canvas id="liveChart" aria-label="Grafik historis RPM dan TPS raw dalam count"></canvas>
+          <small class="muted">Skala otomatis per parameter. Garis hanya memakai nilai capture-verified; TPS ditampilkan sebagai raw count, bukan persen.</small>
+        </div>
+        <div class="live-action-bar">
+          <button id="readDtcLive" disabled>Baca DTC</button>
+          <button class="primary" id="startLive" disabled>Start Live</button>
+          <button id="stopLive" disabled>Stop</button>
+          <button id="exitLive">Kembali ke Scanner</button>
+        </div>
+          <h4>Byte mentah terakhir · tabel utama</h4>
+          <pre id="livePrimaryData" class="serial-log">Belum ada respons tabel utama.</pre>
+        <h4>Data tabel tambahan · mentah</h4>
+        <pre id="liveAuxiliaryData" class="serial-log">Belum ada tabel tambahan dibaca.</pre>
+        <pre id="liveLog" class="serial-log">Belum ada transaksi Live Data.</pre>
+      </article>
+    </section>
+
+    <section id="serial" class="view active">
+      <article class="card">
+        <div class="card-head">
+          <h3>Hubungkan ke ECU via K-Line</h3>
+          <span class="badge warn" id="serialStatus">BELUM TERHUBUNG</span>
+        </div>
+        <div class="notice warn-notice">FTDI hanya menjadi antarmuka USB-serial; identifikasi dilakukan dengan request baca-saja melalui K-Line. ID yang cocok dengan katalog profil ECU langsung ditampilkan sebagai kandidat. Baca DTC hanya-baca dapat dicoba setelah ID cocok; Live Data memerlukan pemetaan sensor khusus model.</div>
+        <div class="serial-controls">
+          <label>Baud
+            <select id="baud"><option value="10400" selected>10400</option></select>
+          </label>
+          <label class="safety-confirm"><input type="checkbox" id="readOnlyConfirm"> Saya paham scan hanya membaca identitas ECU; tidak menulis kalibrasi.</label>
+          <label class="safety-confirm auto-ftdi-confirm"><input type="checkbox" id="autoFtdiConfirm"> Auto-connect dan scan saat halaman dibuka (matikan untuk menonaktifkan).</label>
+          <button id="connectSerial" disabled>Pilih port manual</button>
+          <button class="primary" id="autoConnectFtdi" disabled>Auto Connect FTDI + Scan ECU</button>
+          <button id="disconnectSerial" disabled>Putuskan</button>
+          <button id="clearLog">Bersihkan log</button>
+        </div>
+        <div class="diagnostic-actions">
+          <button class="primary" id="identifyHardware" disabled>Scan ECU</button>
+          <button class="primary" id="readDtcHardware" disabled>Baca DTC ECU</button>
+          <span class="badge warn" id="autoFtdiStatus">FTDI auto-connect tidak aktif</span>
+          <span class="badge warn" id="liveProfileStatus">Live View: perlu profil dan signature ECU cocok</span>
+        </div>
+        <pre id="hardwareResult" class="result">Auto-connect mencoba FTDI yang sudah diizinkan saat halaman dibuka. Untuk izin pertama, pilih FTDI lewat dialog browser.</pre>
+        <article class="k25g-identity-card">
+          <div><span>ID response (request VIN)</span><strong id="ecuIdResult">Belum dibaca</strong></div>
+          <small>Respons mentah perintah <code>72 05 71 00 18</code>; ini ID ECU, bukan VIN kendaraan.</small>
+        </article>
+        <article class="k25g-identity-card profile-match-card" aria-live="polite">
+          <div><span>Kandidat profil ECU · ID K-Line cocok persis</span><strong id="profileMatchName">Belum dilakukan scan</strong></div>
+          <small id="profileMatchDetails">Setelah ID cocok, baca DTC dapat dicoba; Live Data memerlukan pemetaan sensor khusus model.</small>
+        </article>
+        <details class="evidence-details profile-catalog-details">
+          <summary>Katalog referensi semua profil ECU <span class="badge" id="profileCatalogCount">Memuat…</span></summary>
+          <p class="muted">Daftar ini memuat profil ROM referensi, bukan profil sensor live. Satu placeholder tanpa ID ikut ditampilkan; pencocokan otomatis memakai ID persis saja.</p>
+          <label class="profile-search">Cari model, ID ECU, atau nama file
+            <input id="ecuProfileSearch" type="search" placeholder="Contoh: K25G atau 0101D30F01" disabled>
+          </label>
+          <p id="profileCatalogStatus" class="muted" role="status">Memuat katalog profil…</p>
+          <div id="profileCatalogResults" class="profile-catalog-results"></div>
+        </details>
+        <details class="k25g-command-reference">
+          <summary>Referensi perintah Honda K-Line · K25G saja</summary>
+          <div><span>Wakeup</span><code>FE 04 72 8C</code></div>
+          <div><span>ID / request VIN</span><code>72 05 71 00 18</code></div>
+          <div><span>Live Data tabel 0x17</span><code>72 05 71 17 01</code></div>
+          <div><span>Sensor probe tabel 0x11</span><code>72 05 71 11 07</code></div>
+          <div><span>O2/STFT tabel 0x20</span><code>72 05 71 20 F8</code></div>
+          <div><span>Status/switch tabel 0xD1 (raw)</span><code>72 05 71 D1 47</code></div>
+          <div><span>Probe tabel 0x16 (Scanner saja)</span><code>72 05 71 16 02</code></div>
+          <div><span>Baca DTC</span><code>72 05 74 01 14</code></div>
+          <div><span>Hapus DTC · konfirmasi manual</span><code>72 05 60 01 28</code></div>
+        </details>
+        <h4>Log komunikasi K-Line</h4>
+        <pre id="serialLog" class="serial-log">Web Serial membutuhkan Chrome atau Edge dan koneksi HTTPS/localhost.</pre>
+      </article>
+    </section>
+  </main>
+
+  <script src="live-decoder.js"></script>
+  <script src="hud.js"></script>
+  <script src="ecu-profile-catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+name: Bangun dan deploy ke Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Bangun situs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Tidak ada langkah install: build.mjs hanya memakai modul bawaan Node.
+      - name: Render dokumen
+        run: node build.mjs
+
+      - name: Halaman hasil
+        run: |
+          echo "berkas: $(find _site -type f | wc -l)"
+          echo "html  : $(find _site -name '*.html' | wc -l)"
+          test -s _site/index.html
+          test -s _site/search.json
+          test -s _site/demo/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Terbitkan
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
