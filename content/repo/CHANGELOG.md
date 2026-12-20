@@ -123,6 +123,16 @@ Semua tanggal memakai format `YYYY-MM-DD`. Nomor rilis publikasi ditetapkan `0.3
 - `:core:testDebugUnitTest`: 211 test lulus, 0 gagal.
 - Tidak ada pengujian pada ECU fisik dalam verifikasi ini.
 
+## Pasca 0.3.1-dev — pengembangan berjalan di repository privat
+
+Sejak 2026-11-20 pekerjaan berlanjut pada repository pengembangan yang bersifat privat: modul aplikasi Android, utilitas desktop, perkakas pustaka peta, dan aset kerja. Entri perubahannya tidak dirinci di situs ini karena berada di luar cakupan publikasi.
+
+Yang berlaku untuk materi di situs ini:
+
+- Cakupan publik tidak berubah. Dokumentasi, laporan audit, contoh sintetis, dan demo browser yang disajikan di sini tetap mengikuti rilis `0.3.x` dan batas yang dijelaskan di [Batas publikasi](/boundary/).
+- Status verifikasi pada dokumen audit tertanggal 2026-11-17 dan merupakan hasil pengukuran terhadap salinan rilis, bukan terhadap tree kerja yang lebih baru.
+- Tidak ada klaim pengujian pada ECU fisik pada entri mana pun, termasuk entri `0.3.1-dev` di atas.
+
 ## Riwayat referensi internal (bukan changelog publikasi)
 
 - Build `141126`, `151126`, dan `161126` adalah APK yang dianalisis. Build `161126` menjadi referensi utama perilaku.
