@@ -154,6 +154,37 @@ try {
   notes.push("pemeriksaan git ls-files dilewati (bukan repo git).");
 }
 
+// 9. opsional — bandingkan salinan dokumen dengan repository sumbernya.
+// Situs menyajikan salinan, bukan berkas asli, sehingga suntingan di sumber bisa berhenti
+// di tengah jalan tanpa terlihat. Isi PROLETARTECH_SRC untuk mengaktifkan pemeriksaan ini.
+const SRC = process.env.PROLETARTECH_SRC;
+const normText = (s) => s.replace(/\r\n/g, "\n").trimEnd();
+if (SRC && existsSync(SRC)) {
+  let compared = 0;
+  const pairs = [];
+  for (const [dir, srcDir] of [["content/docs", "docs"], ["content/audit", "audit"], ["content/legal", ""]]) {
+    for (const f of readdirSync(join(ROOT, dir))) {
+      if (f.endsWith(".md")) pairs.push([join(ROOT, dir, f), join(SRC, srcDir, f)]);
+    }
+  }
+  pairs.push([join(ROOT, "content/repo/CONTRIBUTING.md"), join(SRC, "CONTRIBUTING.md")]);
+  for (const [mirror, src] of pairs) {
+    compared++;
+    const label = relative(ROOT, mirror).replace(/\\/g, "/");
+    if (!existsSync(src)) {
+      problems.push(`${label} tidak punya padanan di repository sumber`);
+      continue;
+    }
+    if (normText(readFileSync(src, "utf8")) !== normText(readFileSync(mirror, "utf8"))) {
+      problems.push(`salinan berbeda dari sumber: ${label}`);
+    }
+  }
+  notes.push(`drift dokumen diperiksa terhadap ${SRC}: ${compared} berkas ` +
+    "(log perubahan sengaja diringkas untuk publik, tidak dibandingkan).");
+} else {
+  notes.push("drift dokumen dilewati: PROLETARTECH_SRC tidak diisi.");
+}
+
 console.log(`halaman HTML   : ${pages.length}`);
 console.log(`berkas _site   : ${files.length}`);
 console.log(`indeks         : ${idx.length} entri`);

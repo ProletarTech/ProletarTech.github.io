@@ -42,7 +42,8 @@ node serve.mjs     # pratinjau di http://127.0.0.1:8099
 5. metadata `title`, `description`, `canonical` di setiap halaman;
 6. indeks pencarian tidak menunjuk URL mati;
 7. nama modul profil pihak ketiga dan jalur aset internal repo tidak muncul;
-8. `git ls-files` tidak melacak artefak terlarang.
+8. `git ls-files` tidak melacak artefak terlarang;
+9. dengan `PROLETARTECH_SRC` diisi: setiap salinan di `content/` identik dengan berkas aslinya di repo sumber.
 
 ## Penerbitan
 
@@ -55,3 +56,13 @@ Situs tampil di <https://proletartech.github.io/>.
 `content/` adalah salinan. Setelah dokumen di repo sumber berubah, salin ulang
 berkas terkait lalu jalankan `node build.mjs && node check.mjs`.
 Periksa kembali hasil `check.mjs` sebelum mendorong — situs ini publik.
+
+Untuk memastikan tidak ada suntingan yang tertinggal di repo sumber, bandingkan langsung:
+
+```sh
+PROLETARTECH_SRC=/path/to/proletar-project-GitHub-Upload node check.mjs
+```
+
+Perbandingan mencakup `content/docs`, `content/audit`, `content/legal`, dan `CONTRIBUTING.md`.
+`CHANGELOG.md` sengaja diringkas untuk publik (entri pengembangan privat tidak disalin), sehingga
+tidak ikut dibandingkan.
