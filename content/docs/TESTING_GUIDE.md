@@ -19,7 +19,7 @@ keras, test instrumentasi, atau data rekaman ECU nyata.
 
 | Kategori | Jumlah | Status |
 |---|---:|---|
-| Test JVM yang lulus | 153 method `@Test` di 19 berkas | Diharapkan lulus semua |
+| Test JVM pada pustaka `:core` | 285 method `@Test` di 36 berkas | Diharapkan lulus semua |
 | Test gagal yang diketahui | 0 | Tidak ada |
 | Test bergantung perangkat keras | 0 | Tidak disertakan |
 | Test dengan dataset privat | 0 | Tidak disertakan |
@@ -55,8 +55,8 @@ Laporan:
 - XML: `core/build/test-results/testDebugUnitTest/`
 
 Pada konfigurasi ini task `test` menjalankan `testDebugUnitTest`; tidak ada task
-`testReleaseUnitTest` yang terdaftar. Jumlah **method** adalah 153 dan jumlah eksekusi
-sama dengan 153 pada laporan debug. Baca laporan per varian agar tidak menghitung ganda
+`testReleaseUnitTest` yang terdaftar. Hitungan 2026-11-17 mencatat 153 method dan jumlah eksekusi
+yang sama pada laporan debug; tree sekarang memuat 285 method (lihat §4). Baca laporan per varian agar tidak menghitung ganda
 bila varian lain ditambahkan di masa depan.
 
 ## 4. Peta test
@@ -64,13 +64,13 @@ bila varian lain ditambahkan di masa depan.
 | Berkas | Jumlah | Fokus |
 |---|---:|---|
 | `core/comm/HondaFrameCodecTest.kt` | 10 | Build frame, checksum, batas 254 byte, header, panjang, respons negatif, echo di kepala |
-| `core/comm/KlineWireEngineTest.kt` | 8 | Respons valid, echo-only, echo berprefiks, checksum rusak, fragmen, echo tertunda, timeout, retry |
-| `core/protocol/KlineTransceiverTest.kt` | 14 | Cermin perilaku transceiver, noise sebelum frame, kandidat tidak lengkap, respons negatif, urutan log, ekspor teks |
-| `core/comm/EcuSessionManagerTest.kt` | 8 | Lifecycle, keluarga dari header, ambang kegagalan, penolakan transaksi saat tertutup, mismatch transport, detach |
-| `core/comm/EcuProfilesTest.kt` | 9 | Pemisahan keluarga, katalog baseline, checksum, urutan probe, profil kosong tidak meminjam frame, status bukti |
+| `core/comm/KlineWireEngineTest.kt` | 11 | Respons valid, echo-only, echo berprefiks, checksum rusak, fragmen, echo tertunda, timeout, retry |
+| `core/protocol/KlineTransceiverTest.kt` | 16 | Cermin perilaku transceiver, noise sebelum frame, kandidat tidak lengkap, respons negatif, urutan log, ekspor teks |
+| `core/comm/EcuSessionManagerTest.kt` | 9 | Lifecycle, keluarga dari header, ambang kegagalan, penolakan transaksi saat tertutup, mismatch transport, detach |
+| `core/comm/EcuProfilesTest.kt` | 10 | Pemisahan keluarga, katalog baseline, checksum, urutan probe, profil kosong tidak meminjam frame, status bukti |
 | `core/comm/LiveDataProfileParserTest.kt` | 16 | Layout sintetis `0x7A`, aturan `0xFF`, payload pendek, KOEO, tanpa auto-zero, penolakan nilai, profil tak dikenal, AFR `UNSUPPORTED`, katalog bawaan kosong |
 | `core/comm/LivePollPolicyTest.kt` | 2 | Interval adaptif dan backoff kegagalan |
-| `core/protocol/BaselineProtocolTest.kt` | 6 | Checksum request identifikasi/DTC/live, pemetaan DTC count-prefixed, filter byte protokol, payload kosong |
+| `core/protocol/BaselineProtocolTest.kt` | 12 | Checksum request identifikasi/DTC/live, pemetaan DTC count-prefixed, filter byte protokol, payload kosong |
 | `core/protocol/HondaIdentifierParserTest.kt` | 7 | Preservasi byte, ID 5 byte, payload panjang, checksum rusak, respons negatif, payload kosong/`00`/`FF` |
 | `core/protocol/SingleFlightGateTest.kt` | 3 | Penolakan pemanggil kedua, pelepasan gate, reset setelah pembatalan |
 | `core/usb/AdapterConnectionPolicyTest.kt` | 12 | VID didukung, izin, penolakan izin, pause manual, detach, resume |
@@ -80,10 +80,29 @@ bila varian lain ditambahkan di masa depan.
 | `data/ecu/EcuIdCanonicalizerTest.kt` | 14 | Selector/field, trailing byte, varian format, ID terpotong, ASCII vs hex, format 5/6 byte |
 | `data/map/MapDocumentTest.kt` | 8 | Parse contoh, interpolasi, penolakan ekstrapolasi, ID non-publik, sumbu, bentuk sel, JSON rusak, contoh repo |
 | `data/rom/RomImageTest.kt` | 5 | Word endian, checksum, penggabungan blok diff, ukuran berbeda, image identik |
-| `core/storage/ProletarTechStorageTest.kt` | 3 | Sanitasi nama, nama backup, ekstensi MAP/ekspor |
+| `core/storage/ProletarTechStorageTest.kt` | 4 | Sanitasi nama, nama backup, ekstensi MAP/ekspor |
 | `core/tuning/TuningLogTest.kt` | 2 | Persentase memerlukan total nyata, event terminal tidak dapat ditulis ulang |
+| `core/comm/KwpFrameCodecTest.kt` | 8 | Panjang di byte format, checksum sum, decode start communication dari tangkapan, checksum rusak, alamat tak diharapkan, noise awal, NRC, data panjang |
+| `core/comm/KwpKlineLinkTest.kt` | 6 | Respons sesudah echo lokal, echo-only ditolak, checksum rusak, alamat salah, percobaan diam di-retry, konfigurasi wire asing ditolak sebelum tulis |
+| `core/comm/HondaKlineProbesTest.kt` | 6 | Semua request lolos pelengkap modulo 256, pancingan protokol dikecualikan, frame pengubah keadaan tidak pernah otomatis aman, id frame unik, header cocok dengan codec |
+| `core/comm/HondaLiveBandsTest.kt` | 12 | Pita langsam dan gas per target rpm serta tahap pemanasan, bingkai KOEO, durasi semprot, fuel cut deselerasi, tekanan atmosfer, pemetaan nama sensor |
+| `core/comm/HondaLiveTableLayoutTest.kt` | 15 | Posisi absolut layout 0x72, pemindaian tabel 0x11 dan 0x10, penanda tabel menentukan awal payload, penolakan checksum rusak dan payload pendek, daftar MIL, bobot kelengkapan |
+| `core/comm/EcuCatalogAuditTest.kt` | 10 | Penanda checksum di luar image, baris sehat tidak memblokir, ecmId ganda dan non-heks, kandidat jujur soal sumbernya, ringkasan jumlah baris periksa |
+| `core/ftdi/FtdiPacketCodecTest.kt` | 4 | Hanya status header per paket yang dilepas, paket terakhir pendek, transfer hanya status tanpa mengarang byte |
+| `core/usb/TcpTransportTest.kt` | 3 | Round trip tulis/baca melalui bridge, timeout mengembalikan kosong dan transport tetap terbuka, socket tanpa host wake dan tanpa kontrol serial |
+| `core/protocol/EcuSensorSetsTest.kt` | 7 | Kumpulan ecmId menandai sensor yang tidak ada, part number dan label berbeda resolve ke grup sama, di luar grup terverifikasi tidak mengklaim apa pun |
+| `core/protocol/HondaMilBlinkGuideTest.kt` | 9 | Kedipan panjang bernilai sepuluh, jumlah mustahil ditolak, input angka dipecah kembali, kode dikenal memberi judul dan langkah periksa, kode tak dikenal dilaporkan jujur |
+| `core/protocol/Kwp2000ProtocolTest.kt` | 4 | Alur diagnostik lengkap ke hasil generik, respons negatif dengan NRC, jumlah DTC nol berarti kosong, live data tidak diklaim tanpa profil |
+| `core/protocol/SnifferExportTest.kt` | 6 | Offset, hex, dan gutter ascii, kelanjutan payload ke baris berikutnya, event tanpa byte diberi label bukan dikarang, hitung arah tx/rx |
+| `core/protocol/TelemetryHistoryTest.kt` | 8 | Hanya sensor valid tercatat, sensor tidak menjawab jadi celah bukan nol, eviksi titik tertua, ringkasan stats, ekspor CSV dengan kolom dan unit |
+| `core/report/ScanReportTest.kt` | 7 | Round trip JSON mempertahankan semua field, JSON rusak ditolak, laporan teks, scan kosong, simpan tanpa menimpa id lama |
+| `core/report/DtcHistoryTest.kt` | 5 | Round trip kode dan freeze frame, baris rusak dilewati tapi tetap di disk, daftar terbaru pertama, batas entri tersimpan |
+| `data/prt/PrtPackageCodecTest.kt` | 4 | Round trip image, metadata, dan changes; create memperbaiki salinan tanpa mengubah sumber; write memperbaiki image sebelum ekspor; tolak ukuran image salah |
+| `data/rom/K25GChecksumTest.kt` | 4 | Hanya menerima image K25G penuh, image nol punya checksum nol, baca tulis little-endian, deteksi checksum basi dan hanya memperbaiki field itu |
 
-Total: **153**.
+Total: **285** method `@Test` pada 36 berkas `core/src/test`.
+
+Angka ini dihitung statis dari source pada 2026-12-20. Modul aplikasi `app/src/test` menambah 50 berkas dan 337 method lagi, tetapi tidak menjadi bagian pustaka `:core`.
 
 ## 5. Fixture dan contoh
 
@@ -148,7 +167,7 @@ tanpa bukti baru.
 Setelah `clean test` pada repository ini:
 
 - `BUILD SUCCESSFUL`
-- 153 method test, 0 gagal, 0 error, 0 dilewati
+- 285 method `@Test` pada `:core` (153 pada keadaan 2026-11-17), 0 gagal, 0 error, 0 dilewati
 - Tidak ada test perangkat keras yang dijalankan
 
 Setelah `assembleDebug`:

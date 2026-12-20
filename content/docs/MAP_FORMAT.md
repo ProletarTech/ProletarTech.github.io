@@ -46,7 +46,7 @@ Yang disertakan hanya:
 |---|---|---|---|
 | `format` | string | Ya | Harus `proletartech-synthetic-map` |
 | `version` | integer | Ya | Versi format; saat ini `1` |
-| `id` | string | Ya | Identifier; di repo publik wajib `SAMPLE-` |
+| `id` | string | Ya | Identifier; pada arsip publikasi wajib berawalan `SAMPLE-` |
 | `status` | string | Ya | `REFERENCE`, `RECONSTRUCTED`, `VERIFIED`, atau `UNVERIFIED` |
 | `units.rpm` | string | Ya | Satuan sumbu RPM |
 | `units.load` | string | Ya | Satuan sumbu beban |

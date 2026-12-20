@@ -2,6 +2,8 @@
 
 Dokumen ini mencatat pemeriksaan keamanan dan kebersihan materi pada staging repository. Isinya **hanya** pernyataan cakupan dan hasil pemeriksaan. Mekanisme, konfigurasi, format data, kunci, dan detail implementasi Security/Integrity tidak dijelaskan di sini.
 
+> **Cakupan pemeriksaan: kopi staging `v0.3.0` (2026-11-17).** Pernyataan "tidak ada path pengguna" dan "`ecm_database.json` hanya `SAMPLE-`" berlaku atas kopi itu. Repository pengembangan hari ini memuat materi yang sengaja tidak dipublikasikan — termasuk satu log sesi perangkat yang mengandung path lokal dan satu record ECM nyata di basis data kerja. Titik penegakan batas ada di [PUBLICATION_MANIFEST.md](../PUBLICATION_MANIFEST.md) §4.1 dan [FINAL_PUBLICATION_READINESS.md](../FINAL_PUBLICATION_READINESS.md) §13; hasil pemeriksaan materi terlarang tetap nol pada kanal publik (GitHub Pages) yang dibangun dari konten terseleksi, bukan dari tree kerja.
+
 ## 1. Cakupan
 
 | Area | Termasuk audit | Dipublikasikan |

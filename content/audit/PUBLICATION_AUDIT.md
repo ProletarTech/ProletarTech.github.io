@@ -2,6 +2,8 @@
 
 Dokumen ini adalah pemeriksaan akhir repository untuk rilis `v0.3.0`. Isinya mencatat apa yang ada, apa yang diuji, apa yang dikecualikan, dan apa yang masih terbuka. Perintah rilis akhir pemilik menggantikan gate persetujuan sebelumnya; batas cakupan teknis tetap berlaku.
 
+> **Snapshot 2026-11-17 atas kopi staging.** Angka test, jumlah frame validator, dan status gate di bawah mengukur direktori staging `v0.3.0`, bukan repository pengembangan hari ini. Per 2026-12-20 kedua validator gagal terhadap tree kerja (record ECM nyata dan satu field capture tanpa evidence), dan Gradle belum dijalankan ulang. Lihat [FINAL_PUBLICATION_READINESS.md](../FINAL_PUBLICATION_READINESS.md) §13 dan [PUBLICATION_MANIFEST.md](../PUBLICATION_MANIFEST.md) §4.1 sebelum memakai dokumen ini sebagai kondisi terkini.
+
 ## 1. Status saat ini
 
 | Item | Status |

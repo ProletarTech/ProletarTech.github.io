@@ -164,7 +164,7 @@ Model ini:
 
 ## 9. Database contoh
 
-Repo hanya membawa tiga record sintetis:
+Arsip publikasi hanya membawa tiga record sintetis:
 
 ```text
 SAMPLE-ECM-001  ecmId 0100000001
@@ -172,7 +172,7 @@ SAMPLE-ECM-002  ecmId 0100000002
 SAMPLE-ECM-003  ecmId 0100000003
 ```
 
-Record ini tidak berasal dari kendaraan nyata dan tidak boleh dipakai untuk klaim kompatibilitas. Database lengkap tidak disertakan karena hak redistribusinya belum terbukti.
+Record ini tidak berasal dari kendaraan nyata dan tidak boleh dipakai untuk klaim kompatibilitas. Database lengkap tidak disertakan karena hak redistribusinya belum terbukti. Basis data kerja pada repository pengembangan memuat identitas ECM nyata di samping record `SAMPLE-`; berkas itu bukan materi publikasi, dan itulah sebabnya validator dataset gagal terhadap tree kerja namun lulus terhadap arsip.
 
 ## 10. Larangan
 

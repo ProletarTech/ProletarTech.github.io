@@ -23,7 +23,7 @@ Setiap record adalah satu model ECM/kendaraan. `EcmDatabase` memetakan record ke
 
 | Field | Tipe JSON | Wajib | Arti |
 |---|---|---|---|
-| `id` | string | Ya | Identifier unik. Di repo publik wajib berawalan `SAMPLE-` |
+| `id` | string | Ya | Identifier unik. Pada arsip publikasi wajib berawalan `SAMPLE-`; database kerja di repository privat boleh memakai identitas ECM nyata dan karena itu tidak dipublikasikan |
 | `partNumber` | string | Ya | Nomor part sesuai label; boleh sintetis |
 | `ecmId` | string | Disarankan | ID ECM kanonik 10 atau 12 digit hex (5/6 byte) |
 | `startOffset` | string/number | Tidak | Offset awal data; `"0x0"` bila belum diketahui |

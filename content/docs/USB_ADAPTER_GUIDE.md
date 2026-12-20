@@ -171,5 +171,5 @@ Yang perlu diperhatikan (panduan umum, bukan spesifikasi kendaraan):
 ## 10. Batas pengujian
 
 - Prober dan kebijakan koneksi diuji dengan unit test tanpa hardware.
-- Pembukaan port nyata, permission Android, dan perilaku listrik adapter **belum diverifikasi** di repo ini.
-- Tidak ada klaim bahwa semua adapter dengan VID yang sama berperilaku identik.
+- Arsip publikasi tidak memuat hasil uji perangkat: pembukaan port nyata, permission Android, dan perilaku listrik adapter **belum diverifikasi** pada materi yang diterbitkan, dan tidak ada klaim bahwa semua adapter dengan VID yang sama berperilaku identik.
+- Pada repository pengembangan tersimpan tangkapan sesi bench dari satu kendaraan yang dikonfirmasi pemiliknya. Itu bukti bangku untuk satu kombinasi adapter-kendaraan, bukan verifikasi lintas adapter, lintas ECU, atau kompatibilitas kendaraan.

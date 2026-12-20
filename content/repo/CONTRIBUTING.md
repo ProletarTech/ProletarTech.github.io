@@ -55,7 +55,7 @@ Rincian ada di [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md).
 - Dokumentasi wajib Bahasa Indonesia. Nama teknis (USB, FTDI, CH340, CP210x, K-Line, ECU, ECM, DTC, PID, TX/RX, API, nama class/function/package) tetap dipertahankan.
 - Perubahan perilaku harus memperbarui dokumen terkait di `docs/`.
 - Perubahan status rekonstruksi harus memperbarui [audit/RECONSTRUCTION_STATUS.md](audit/RECONSTRUCTION_STATUS.md).
-- Jangan menyalin laporan internal Application Layer atau Security/Integrity ke repository publik.
+- Jangan menyalin laporan internal Application Layer atau Security/Integrity ke arsip publikasi.
 
 ## 6. Menambahkan kendaraan, profil ECU, atau MAP
 
@@ -94,7 +94,7 @@ Jangan menyertakan keystore, password, token, atau data pribadi dalam laporan.
 
 ## 8. Melaporkan hasil uji hardware
 
-Karena repository publik belum memiliki uji hardware, laporan uji dari kontributor sangat berharga. Gunakan format:
+Karena arsip publik tidak memuat hasil uji hardware terverifikasi, laporan uji dari kontributor sangat berharga. Gunakan format:
 
 ```text
 Tanggal:

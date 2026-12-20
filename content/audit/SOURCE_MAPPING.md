@@ -2,6 +2,8 @@
 
 Dokumen ini mencatat asal setiap berkas source di repository terhadap proyek pemilik dan APK referensi. Tujuannya agar pembaca dapat membedakan source asli, hasil adaptasi, dan materi contoh.
 
+> **Snapshot arsip `0.3.0` (2026-11-17).** Pemetaan ini menutup 53 berkas source dan 19 berkas test `:core` pada arsip publikasi. Pustaka `:core` pada repository pengembangan sudah bertambah menjadi 77 berkas source dan 36 berkas test (285 `@Test`), termasuk `data/rom/K25GChecksum.kt`, `data/prt/PrtPackageCodec.kt`, `core/report/`, dan `core/comm/Kwp*`; modul `app/` dan utilitas `desktop/` berada di luar cakupan dokumen ini dan tidak dipetakan. Kelas baru itu memerlukan barisnya sendiri sebelum arsip publik berikutnya disusun.
+
 ## 1. Metode
 
 1. APK historis `RevCore build 161126.apk` dibaca sebagai referensi perilaku; APK tidak diubah dan tidak di-repack.
