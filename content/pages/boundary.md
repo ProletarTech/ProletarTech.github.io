@@ -75,8 +75,10 @@ py tools/check_repo_claims.py --verbose
 ```
 
 Guard itu menghitung ulang jumlah `@Test`, jumlah berkas tertrack, dan komposisi `ecm_database.json`
-dari source serta `git ls-files`, lalu menolak berkas tertrack berupa artefak build, bahan kunci, token
-nyata, atau path pengguna pada berkas yang belum diakui. Ia membuktikan dokumen tidak menulis angka
+dari source serta `git ls-files`, lalu menolak berkas tertrack berupa paket build, bahan kunci, token
+nyata, artefak biner yang belum diakui, atau path pengguna pada berkas yang belum diakui. Artefak biner
+yang memang dipertahankan pada repository pengembangan dilaporkan sebagai catatan terbuka, bukan sebagai
+butir yang hilang dari laporan. Ia membuktikan dokumen tidak menulis angka
 usang; ia tidak menjalankan test dan tidak membuktikan sebuah arsip bersih. Pada repository pengembangan
 guard ini dijalankan otomatis setiap push, dan hijau di sana berarti dokumen cocok dengan source — bukan
 berarti test perangkat lulus.
