@@ -167,7 +167,25 @@ dari ECU.
 7. Jangan menambahkan layout ke katalog bawaan tanpa persetujuan pemilik dan bukti
    tangkapan perangkat keras.
 
-## 11. Batas
+## 11. Asal angka dan kelas bukti
+
+Skala dan offset sensor tidak semuanya lahir dari pengamatan sendiri. Sebagian merupakan
+kandidat yang diambil dari repository publik, dan kelasnya dicatat per field supaya tidak
+bisa disalahbaca sebagai pemetaan yang sudah terbukti:
+
+| Kelas | Arti | Boleh dijadikan klaim |
+|---|---|---|
+| `CAPTURE_VERIFIED` | Nilainya terbaca langsung dari payload tabel pada sesi bench | Ya, untuk kendaraan tangkapan itu saja |
+| `OWNER_CONFIRMED` | Nilainya muncul pada capture yang dikonfirmasi pemilik, tapi skalanya berasal dari referensi | Tidak; label ini bukan verifikasi lintas model |
+| `RAW_ONLY` | Byte dikirim ECU tetapi tidak ada pemetaan yang diakui | Tidak |
+
+Batasnya: tidak ada konstanta dari sumber tanpa hak pakai yang masuk ke pustaka `:core`, ke
+arsip publikasi, atau ke katalog profil pada situs. Daftar repo, commit terpinned, dan status
+lisensinya ada di [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) §6. Saat menambah layout,
+catat commit sumbernya beserta status lisensinya, dan biarkan angkanya berlabel kandidat sampai
+ada uji bench independen atau izin tertulis dari pembuatnya.
+
+## 12. Batas
 
 - Contoh `0x7A` tidak membuktikan ECU mana pun menerima tabel tersebut.
 - Offset dan skala contoh hanya untuk demonstrasi parser.

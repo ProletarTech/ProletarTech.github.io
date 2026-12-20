@@ -43,7 +43,8 @@ node serve.mjs     # pratinjau di http://127.0.0.1:8099
 6. indeks pencarian tidak menunjuk URL mati;
 7. nama modul profil pihak ketiga dan jalur aset internal repo tidak muncul;
 8. `git ls-files` tidak melacak artefak terlarang;
-9. dengan `PROLETARTECH_SRC` diisi: setiap salinan di `content/` identik dengan berkas aslinya di repo sumber.
+9. dengan `PROLETARTECH_SRC` diisi: setiap salinan di `content/` identik dengan berkas aslinya di repo sumber;
+10. setiap `github.com/<pemilik>/<repo>` yang dikutip halaman publik tercatat di `content/legal/THIRD_PARTY_NOTICES.md` (kecuali organisasi `ProletarTech` sendiri).
 
 ## Penerbitan
 

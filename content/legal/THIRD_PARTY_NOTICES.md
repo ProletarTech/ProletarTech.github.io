@@ -290,7 +290,40 @@ Jika Anda mendistribusikan JUnit bersama test, penuhi kewajiban EPL 1.0 termasuk
 ketersediaan source dan notice yang berlaku. Jangan mengklaim EPL 1.0 sebagai lisensi
 source ProletarTech.
 
-## 6. Catatan
+## 6. Sumber referensi non-dependensi
+
+Selain pustaka Maven di atas, pekerjaan ini membaca empat repository publik sebagai
+**bukti referensi** untuk pemetaan tabel K-Line. Tidak ada berkas, fungsi, atau blok kode
+dari repo tersebut yang menjadi dependensi build atau yang ikut didistribusikan. Yang dipakai
+hanya angka konversi, dan setiap angka itu disimpan dengan kelas bukti terpisah:
+
+| Repository | Commit terpinned | Berkas yang dibaca | Lisensi upstream (diperiksa 2026-12-20) |
+|---|---|---|---|
+| `AutotronicCommunity/scantoolHondaEsp32` | `6d3a8e06af9ac262833ddc8bde4cc7d773e9dd98` | `ESP32_SCANTOOL.ino` | Tidak ada berkas lisensi |
+| `singgihsujiatmoko/KLine_Diagnose_MotorCycle` | `b5d8d1fac9c64328e160860e4a05e4484b150ac5` | `ScanTool.cs` | Tidak ada berkas lisensi |
+| `aeaphichart/HondaECU-1` | `b59ae98baf092def23d7c34d5ef5f43bd6aba952` | `src/frames/data.py` | GPL-3.0 |
+| `andreibaw/Honda_K-Line_KWP2000` | `f3bd42ff438e840e4da3802dd5038a195f3d67be` | `README.md` | GPL-3.0 |
+
+Repository tanpa berkas lisensi tidak memberi izin apa pun secara diam-diam: hak tetap pada
+pembuatnya. Repository GPL-3.0 memberi izin atas *kodenya* dengan syarat copyleft, dan syarat
+itu tidak terpenuhi oleh cara pakai di sini. Karena itu batasnya ditegakkan begini:
+
+- Tidak ada konstanta dari keempat repo itu yang masuk ke pustaka `:core`, ke arsip publikasi,
+  atau ke katalog profil pada situs. Katalog profil yang dipublikasikan sengaja kosong.
+- Angka kandidat hanya hidup pada berkas capture bench privat
+  (`examples/sensor_data/k25g611_user_capture.json`) dan salinannya di modul aplikasi, dengan
+  kelas bukti `OWNER_CONFIRMED` — artinya "nilainya muncul pada capture milik kendaraan yang
+  dikonfirmasi pemilik", **bukan** "pemetaan terverifikasi lintas model". Yang benar-benar
+  terbaca dari tabel diberi kelas `CAPTURE_VERIFIED`, dan byte yang tidak dikirim ECU diberi
+  `RAW_ONLY`.
+- Halaman demo hanya menyebut sumbernya sebagai provenance, tanpa membawa angka konversinya.
+- Nama tabel, panjang payload, dan identitas ECU adalah fakta protokol hasil pengamatan sendiri,
+  bukan materi berhak cipta pihak ketiga.
+
+Klaim apa pun yang bersandar pada keempat repo ini harus tetap berlabel kandidat sampai ada
+pengujian bench independen atau izin tertulis dari pembuatnya.
+
+## 7. Catatan
 
 Dokumen ini disusun dari metadata POM, dependency report Gradle, dan teks lisensi standar.
 Ini bukan nasihat hukum. Pemilik repository perlu meninjau kewajiban notice sebelum

@@ -42,6 +42,8 @@ Teks notice lengkap ada di [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Analisis menggunakan referensi internal proyek dan pembanding pihak ketiga. **Tidak ada** kode, firmware, database kendaraan, atau MAP pihak ketiga yang disertakan dalam repository ini. Konstanta Live Data yang hak penggunaannya belum jelas telah ditarik; konstanta lain yang masih berasal dari referensi ditandai `RECONSTRUCTED`/`REFERENCE` dan memerlukan peninjauan pemilik sebelum publikasi.
 
+Empat repository publik dipakai sebagai bukti referensi pemetaan tabel, dengan status lisensi yang belum memberi hak pakai (dua tanpa berkas lisensi, dua GPL-3.0). Daftar commit terpinned, kelas bukti tiap angka, dan batas yang menahannya agar tidak ikut dipublikasikan ada di [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) §6.
+
 ## 6. Kewajiban pengguna
 
 Jika menggunakan atau mendistribusikan ulang dependency di atas, patuhi lisensi masing-masing, termasuk mempertahankan notice hak cipta. Dokumen ini tidak menggantikan teks lisensi resmi.

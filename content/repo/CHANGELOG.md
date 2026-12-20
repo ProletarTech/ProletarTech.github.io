@@ -141,6 +141,13 @@ Yang berlaku untuk materi di situs ini:
 - Penjaga `tools/check_repo_claims.py` ditambahkan: ia menghitung ulang angka dokumen dari source dan `git ls-files`, lalu menolak run bila muncul paket build, bentuk kredensial, artefak biner tanpa pengakuan, atau path pengguna pada berkas baru. Angka pada dokumen publik kini punya pemeriksaan, bukan hanya catatan tangan. Guard ini dijalankan otomatis pada setiap push di repository pengembangan; hijau di sana berarti dokumen cocok dengan source, bukan berarti test perangkat lulus.
 - Tidak ada perubahan perilaku pustaka `:core`, dan tidak ada entri yang mengklaim uji perangkat keras.
 
+### 2026-12-20 — pemeriksaan hak cipta pada halaman publik
+
+- Byte yang disajikan diperiksa, bukan hanya klaim dokumen: nol nama perkakas komersial, nol berkas peta/biner, dan katalog profil pada demo memang kosong.
+- Empat repository publik yang dikutip halaman demo kini tercatat dengan commit terpinned dan status lisensinya di [Notices pihak ketiga](/legal/third-party-notices/) §6 — dua GPL-3.0, dua tanpa berkas lisensi. Karena tidak ada yang memberi hak pakai, konstantanya tidak pernah masuk pustaka `:core`, arsip rilis, atau katalog profil situs.
+- [Dekoding sensor](/docs/sensor-decoding/) §11 mendefinisikan kelas bukti `CAPTURE_VERIFIED`, `OWNER_CONFIRMED`, dan `RAW_ONLY`, supaya angka kandidat tidak terbaca sebagai verifikasi lintas model.
+- Teks demo tidak lagi menyebut konstanta konversi dari sumber tanpa lisensi; hanya tautan provenance yang tersisa. Validator situs kini menuntut setiap repo yang dikutip halaman publik tercatat di notices.
+
 ## Riwayat referensi internal (bukan changelog publikasi)
 
 - Build `141126`, `151126`, dan `161126` adalah APK yang dianalisis. Build `161126` menjadi referensi utama perilaku.

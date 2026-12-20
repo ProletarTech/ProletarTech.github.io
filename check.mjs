@@ -185,6 +185,27 @@ if (SRC && existsSync(SRC)) {
   notes.push("drift dokumen dilewati: PROLETARTECH_SRC tidak diisi.");
 }
 
+// 10. setiap repository publik yang dikutip halaman situs harus tercatat di notices.
+const noticesText = readFileSync(join(ROOT, "content/legal/THIRD_PARTY_NOTICES.md"), "utf8");
+const OWN_ORG = /^ProletarTech[./]/i;
+const citedRepos = new Set();
+for (const dir of ["content", "static"]) {
+  const base = join(ROOT, dir);
+  if (!existsSync(base)) continue;
+  for (const p of walk(base)) {
+    if (!/\.(md|html|js)$/.test(p)) continue;
+    for (const m of readFileSync(p, "utf8").matchAll(/github\.com\/([A-Za-z0-9._-]+\/[A-Za-z0-9._-]+)/g)) {
+      if (!OWN_ORG.test(m[1])) citedRepos.add(m[1]);
+    }
+  }
+}
+for (const slug of [...citedRepos].sort()) {
+  if (!noticesText.includes(slug)) {
+    problems.push(`repo dikutip di halaman situs tetapi tidak ada di notices: ${slug}`);
+  }
+}
+notes.push(`kutipan repository eksternal diperiksa terhadap notices: ${citedRepos.size} repo.`);
+
 console.log(`halaman HTML   : ${pages.length}`);
 console.log(`berkas _site   : ${files.length}`);
 console.log(`indeks         : ${idx.length} entri`);
