@@ -133,6 +133,14 @@ Yang berlaku untuk materi di situs ini:
 - Status verifikasi pada dokumen audit tertanggal 2026-11-17 dan merupakan hasil pengukuran terhadap salinan rilis, bukan terhadap tree kerja yang lebih baru.
 - Tidak ada klaim pengujian pada ECU fisik pada entri mana pun, termasuk entri `0.3.1-dev` di atas.
 
+### 2026-12-20 — dokumen publik diselaraskan dengan pustaka
+
+- [Panduan uji](/docs/testing-guide/) memuat peta test `:core` yang dihitung ulang: 36 berkas dan 285 method `@Test`. Sebelumnya peta berhenti pada 19 berkas dan 153 method.
+- [Analisis ROM](/docs/rom-analysis/) tidak lagi menyebut pustaka bebas dari perbaikan checksum. Perbaikan satu field checksum pada image di memori memang ada di tree kerja, bekerja tanpa menyentuh perangkat, dan berada di luar arsip `0.3.0`; batasnya dirinci per kelas.
+- Dokumen batas, skema database ECM, format MAP, identifikasi ECU, panduan adapter USB, dan panduan kontribusi diperbaiki pada klaim yang terbalik antara "arsip publikasi" dan "tree kerja".
+- Penjaga `tools/check_repo_claims.py` ditambahkan: ia menghitung ulang angka dokumen dari source dan `git ls-files`, lalu menolak run bila muncul artefak build tertrack, bentuk kredensial, atau path pengguna pada berkas baru. Angka pada dokumen publik kini punya pemeriksaan, bukan hanya catatan tangan.
+- Tidak ada perubahan perilaku pustaka `:core`, dan tidak ada entri yang mengklaim uji perangkat keras.
+
 ## Riwayat referensi internal (bukan changelog publikasi)
 
 - Build `141126`, `151126`, dan `161126` adalah APK yang dianalisis. Build `161126` menjadi referensi utama perilaku.
