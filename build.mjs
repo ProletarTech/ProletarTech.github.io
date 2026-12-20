@@ -6,12 +6,39 @@
 
 import { readFile, writeFile, mkdir, readdir, rm, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { execSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const OUT = join(ROOT, "_site");
 const SITE = "https://proletartech.github.io";
+
+/* ------------------------------------------------------- tanggal build */
+// Stempel waktu dipakai untuk lastmod sitemap, article:modified_time, dan JSON-LD.
+// Sumbernya berurutan: SOURCE_DATE_EPOCH (build dapat direproduksi), tanggal commit
+// HEAD, lalu tanggal hari ini. Tidak ada angka yang dikarang bila git tidak tersedia.
+const MONTHS_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+function buildStamp() {
+  const epoch = Number(process.env.SOURCE_DATE_EPOCH);
+  if (Number.isFinite(epoch) && epoch > 0) return new Date(epoch * 1000).toISOString();
+  try {
+    const out = execSync("git log -1 --format=%cI", {
+      cwd: ROOT, stdio: ["ignore", "pipe", "ignore"], encoding: "utf8", timeout: 5000,
+    }).trim();
+    if (/^\d{4}-\d{2}-\d{2}T/.test(out)) return out;
+  } catch { /* tree tanpa git: pakai tanggal sekarang */ }
+  return new Date().toISOString();
+}
+
+const STAMP = buildStamp();
+const STAMP_DAY = STAMP.slice(0, 10);
+const dayId = (iso) => {
+  const d = new Date(iso);
+  return `${d.getUTCDate()} ${MONTHS_ID[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+};
 
 /* ------------------------------------------------------------------ util */
 
@@ -82,7 +109,7 @@ function renderTable(lines, start) {
     body += "<tr>" + cells(lines[r]).map((c, i) => cell(c, "td", i)).join("") + "</tr>\n";
   }
   const html = `<div class="table-wrap"><table>\n<thead><tr>` +
-    head.map((h, i) => cell(h, "th", i)).join("") +
+    head.map((h, i) => `<th scope="col"${at(i)}>${inlineMd(h)}</th>`).join("") +
     `</tr></thead>\n<tbody>\n${body}</tbody>\n</table></div>\n`;
   return { html, consumed: r - start };
 }
@@ -264,6 +291,122 @@ function navHtml(activeUrl) {
   }).join("\n");
 }
 
+/* --------------------------------------- metadata berbagi + data terstruktur */
+
+const SHARE_IMAGE = "/assets/proletartech-logo.png";
+const SHARE_W = 776;
+const SHARE_H = 768;
+const THEME_DARK = "#0C1017";
+const THEME_LIGHT = "#F4F1EA";
+
+const ORG = {
+  "@type": "Organization",
+  "@id": SITE + "/#org",
+  "name": "ProletarTech",
+  "url": SITE + "/",
+  "logo": SITE + SHARE_IMAGE,
+  "description": "Dokumentasi teknis projek diagnostik dan analisis ECU sepeda motor berjaringan K-Line.",
+};
+
+// Satu blok metadata dipakai semua halaman, termasuk demo yang HTML-nya ditulis tangan,
+// supaya pratinjau tautan dan indeks mesin pencari memperoleh sinyal yang sama.
+function headMeta(o) {
+  const url = SITE + o.url;
+  return [
+    o.noTitle ? "" : `<title>${esc(o.title)}${/proletartech/i.test(o.title) ? "" : " · ProletarTech"}</title>`,
+    `<meta name="description" content="${esc(o.desc || "")}">`,
+    `<link rel="canonical" href="${url}">`,
+    `<meta property="og:type" content="${o.ogType || "article"}">`,
+    `<meta property="og:site_name" content="ProletarTech">`,
+    `<meta property="og:locale" content="id_ID">`,
+    `<meta property="og:title" content="${esc(o.title)}">`,
+    `<meta property="og:description" content="${esc(o.desc || "")}">`,
+    `<meta property="og:url" content="${url}">`,
+    `<meta property="og:image" content="${SITE}${SHARE_IMAGE}">`,
+    `<meta property="og:image:type" content="image/png">`,
+    `<meta property="og:image:width" content="${SHARE_W}">`,
+    `<meta property="og:image:height" content="${SHARE_H}">`,
+    `<meta property="og:image:alt" content="Logo ProletarTech">`,
+    (o.ogType === "article" ? `<meta property="article:modified_time" content="${STAMP}">` : ""),
+    `<meta name="twitter:card" content="summary">`,
+    `<meta name="twitter:title" content="${esc(o.title)}">`,
+    `<meta name="twitter:description" content="${esc(o.desc || "")}">`,
+    `<meta name="twitter:image" content="${SITE}${SHARE_IMAGE}">`,
+    `<meta name="twitter:image:alt" content="Logo ProletarTech">`,
+    `<meta name="theme-color" content="${o.themeColor || THEME_DARK}" id="theme-color-meta">`,
+    `<meta name="color-scheme" content="${o.schemes || "dark light"}">`,
+    `<link rel="icon" href="/assets/proletartech-logo.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">`,
+    `<link rel="icon" type="image/png" href="${SHARE_IMAGE}">`,
+    `<link rel="apple-touch-icon" href="${SHARE_IMAGE}">`,
+  ].filter(Boolean).join("\n");
+}
+
+// Pengaturan tema dibaca sebelum CSS sempat melukis, supaya pengguna tema terang
+// tidak melihat kedip layar gelap saat halaman dimuat.
+const THEME_BOOT = `<script>(function(){try{var t=localStorage.getItem("pt-theme");` +
+  `if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}` +
+  `document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>`;
+
+function ldBlocks(o) {
+  const url = SITE + o.url;
+  const blocks = [];
+  const pageType = o.ldType || "WebPage";
+
+  if (pageType === "WebSite") {
+    blocks.push({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": SITE + "/#website",
+      "url": SITE + "/",
+      "name": "ProletarTech",
+      "description": o.desc,
+      "inLanguage": "id",
+      "publisher": { "@id": ORG["@id"] },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": { "@type": "EntryPoint", "urlTemplate": SITE + "/search/?q={search_term_string}" },
+        "query-input": "required name=search_term_string",
+      },
+    });
+    blocks.push({ "@context": "https://schema.org", ...ORG });
+  } else {
+    const node = {
+      "@context": "https://schema.org",
+      "@type": pageType,
+      "@id": url,
+      "url": url,
+      "name": o.title,
+      "description": o.desc || "",
+      "inLanguage": "id",
+      "isPartOf": { "@id": SITE + "/#website" },
+      "publisher": { "@id": ORG["@id"] },
+    };
+    if (pageType === "TechArticle") {
+      node.dateModified = STAMP;
+      node.image = SITE + SHARE_IMAGE;
+      node.provenance = "Dokumen ini adalah salinan repository sumber ProletarTech; status bukti tiap klaim dicatat di dalam dokumen.";
+    }
+    if (o.section) node.articleSection = o.section;
+    blocks.push(node);
+  }
+
+  if (o.trail && o.trail.length) {
+    blocks.push({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": o.trail.map((t, i) => ({
+        "@type": "ListItem",
+        "position": i + 1,
+        "name": esc(t[0]),
+        "item": t[1] ? SITE + t[1] : url,
+      })),
+    });
+  }
+
+  return blocks.map((b) =>
+    `<script type="application/ld+json">${JSON.stringify(b)}</script>`).join("\n");
+}
+
 function layout(o) {
   const tocHtml = o.toc && o.toc.length
     ? `<aside class="toc"><h2>Halaman ini</h2><ul>` +
@@ -271,24 +414,24 @@ function layout(o) {
       `</ul></aside>`
     : "";
 
+  const TOP = [["/docs/", "Dokumentasi"], ["/audit/", "Audit"], ["/demo/", "Demo"], ["/boundary/", "Batas"]];
+  const onSection = (prefix) => o.url === prefix ||
+    (prefix !== "/demo/" && o.url.startsWith(prefix));
+  const topnav = TOP.map(([href, label]) =>
+    `<a href="${href}"${onSection(href) ? ' class="active" aria-current="page"' : ""}>${label}</a>`).join("\n    ");
+
   return `<!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(o.title)}${/proletartech/i.test(o.title) ? "" : " · ProletarTech"}</title>
-<meta name="description" content="${esc(o.desc || "")}">
-<link rel="canonical" href="${SITE}${o.url}">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="ProletarTech">
-<meta property="og:title" content="${esc(o.title)}">
-<meta property="og:description" content="${esc(o.desc || "")}">
-<meta property="og:url" content="${SITE}${o.url}">
-<meta name="theme-color" content="#0C1017">
-<link rel="icon" type="image/png" href="/assets/proletartech-logo.png">
+${headMeta(o)}
+${THEME_BOOT}
 <link rel="stylesheet" href="/brand.css">
+${ldBlocks(o)}
 </head>
 <body class="layout-${o.kind || "doc"}">
+<span id="top"></span>
 <a class="skip" href="#main">Lewati ke konten</a>
 <header class="topbar">
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button>
@@ -297,14 +440,19 @@ function layout(o) {
     <span class="brand-text"><b>ProletarTech</b><i>diagnostik &amp; analisis ECU</i></span>
   </a>
   <form class="searchbox" role="search" action="/search/" method="get">
-    <input type="search" name="q" placeholder="Cari protokol, istilah, berkas…" aria-label="Cari di dokumentasi">
+    <span class="search-field">
+      <input type="search" name="q" placeholder="Cari protokol, istilah, berkas…" aria-label="Cari di dokumentasi" autocomplete="off">
+      <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+    </span>
     <button type="submit">Cari</button>
   </form>
+  <button class="theme-btn" type="button" aria-pressed="false" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
+    <svg class="i-moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M15.6 3.3a9 9 0 1 0 5.1 15.4 10.5 10.5 0 0 1-5.1-15.4Z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></g></svg>
+    <span class="theme-label">Tema</span>
+  </button>
   <nav class="topnav" aria-label="Navigasi utama">
-    <a href="/docs/">Dokumentasi</a>
-    <a href="/audit/">Audit</a>
-    <a href="/demo/">Demo</a>
-    <a href="/boundary/">Batas</a>
+    ${topnav}
   </nav>
 </header>
 <div class="shell">
@@ -313,15 +461,15 @@ function layout(o) {
     ${navHtml(o.url)}
   </aside>
   <main id="main">
-    ${o.crumbs ? `<nav class="crumbs" aria-label="Jejak halaman">${o.crumbs}</nav>` : ""}
+    ${o.trail ? `<nav class="crumbs" aria-label="Jejak halaman">${crumbs(o.trail)}</nav>` : ""}
     <div class="article${tocHtml ? " with-toc" : ""}">
       <article class="prose">${o.body}</article>
       ${tocHtml}
     </div>
     ${o.pager || ""}
     <footer class="pagefoot">
-      <p><b>ProletarTech</b> — dokumentasi teknis projek ECU.</p>
-      <nav><a href="/boundary/">Batas publikasi</a> · <a href="/legal/">Lisensi</a> · <a href="/changelog/">Log perubahan</a></nav>
+      <p><b>ProletarTech</b> — dokumentasi teknis projek ECU. Halaman ini dibangun ${dayId(STAMP)}.</p>
+      <nav><a href="/boundary/">Batas publikasi</a> · <a href="/legal/">Lisensi</a> · <a href="/changelog/">Log perubahan</a> · <a class="totop" href="#top">Ke atas ↑</a></nav>
     </footer>
   </main>
 </div>
@@ -359,6 +507,33 @@ async function emitFile(rel, data) {
   WRITTEN.push("/" + rel);
 }
 
+/* -------------------------------------------------- angka yang ikut dihitung */
+// Bilangan pada beranda tidak diketik ulang di HTML. Yang bisa dihitung dari build ini
+// (jumlah dokumen dan laporan) diambil langsung dari PAGES; yang hanya bisa dihitung dari
+// repository sumber disimpan di content/pages/facts.json bersama perintah, tanggal, dan
+// caranya — dan check.mjs menghitung ulang isinya saat PROLETARTECH_SRC diisi.
+let FACTS = { values: {} };
+
+async function loadFacts() {
+  const p = join(ROOT, "content/pages/facts.json");
+  if (existsSync(p)) FACTS = JSON.parse(await readText(p));
+}
+
+function factValue(key) {
+  if (key === "DOC_COUNT") return { n: bySection("Dokumentasi").length, at: STAMP_DAY };
+  if (key === "AUDIT_COUNT") return { n: bySection("Laporan audit").length, at: STAMP_DAY };
+  return (FACTS.values && FACTS.values[key]) || null;
+}
+
+function substituteFacts(html) {
+  return html.replace(/\{\{FACT(_DATE)?:([A-Z0-9_]+)\}\}/g, (_m, wantDate, key) => {
+    const v = factValue(key);
+    if (!v || !Number.isFinite(v.n)) throw new Error(`fakta tidak dikenal di facts.json: ${key}`);
+    if (!v.at) throw new Error(`fakta ${key} kehilangan tanggal perhitungan (at)`);
+    return wantDate ? dayId(v.at + "T00:00:00Z") : v.n.toLocaleString("id-ID");
+  });
+}
+
 /* --------------------------------------------------------------- utama */
 
 const PAGES = [];
@@ -375,6 +550,7 @@ const relOf = (abs, baseRel) => abs.slice(join(ROOT, baseRel).length + 1).replac
 async function main() {
   if (existsSync(OUT)) await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
+  await loadFacts();
 
   // 1 — daftarkan seluruh URL sebelum render supaya xref selesai dua arah.
   const files = [];
@@ -435,18 +611,19 @@ async function main() {
       : "";
     await emitPage(p.url, layout({
       kind: "doc", url: p.url, title: p.title, desc: p.desc, body: p.body, toc: p.toc, pager,
-      crumbs: crumbs(p.rootless
+      ogType: "article", ldType: "TechArticle", section: p.section,
+      trail: p.rootless
         ? [["Beranda", "/"], [p.title]]
-        : [["Beranda", "/"], [p.section, p.prefix], [p.title]]),
+        : [["Beranda", "/"], [p.section, p.prefix], [p.title]],
     }));
   }
 
   // 5 — indeks bagian.
   const docs = bySection("Dokumentasi");
   await emitPage("/docs/", layout({
-    kind: "index", url: "/docs/", title: "Dokumentasi",
-    desc: "Dua puluh empat dokumen teknis: mesin komunikasi, protokol K-Line, parser frame, checksum, sensor, dan panduan build.",
-    crumbs: crumbs([["Beranda", "/"], ["Dokumentasi"]]),
+    kind: "index", url: "/docs/", title: "Dokumentasi", ogType: "website", ldType: "CollectionPage",
+    desc: `${docs.length} dokumen teknis: mesin komunikasi, protokol K-Line, parser frame, checksum, sensor, dan panduan build.`,
+    trail: [["Beranda", "/"], ["Dokumentasi"]],
     body: `<h1>Dokumentasi</h1>
 <p>Bagaimana projek ini membuka jalur ke ECU, menyusun frame, mengurai balasan, memverifikasi
 checksum, dan menafsirkan nilai sensor. Setiap halaman mencatat status bukti pada sumbernya —
@@ -462,11 +639,11 @@ tahu bagian mana yang sudah teruji dan mana yang masih dugaan.</p>
 
   const audits = bySection("Laporan audit");
   await emitPage("/audit/", layout({
-    kind: "index", url: "/audit/", title: "Laporan audit",
-    desc: "Enam laporan pemeriksaan: komponen, dependensi, keamanan, status rekonstruksi, pemetaan source, dan audit publikasi.",
-    crumbs: crumbs([["Beranda", "/"], ["Laporan audit"]]),
+    kind: "index", url: "/audit/", title: "Laporan audit", ogType: "website", ldType: "CollectionPage",
+    desc: `${audits.length} laporan pemeriksaan: komponen, dependensi, keamanan, status rekonstruksi, pemetaan source, dan audit publikasi.`,
+    trail: [["Beranda", "/"], ["Laporan audit"]],
     body: `<h1>Laporan audit</h1>
-<p>Enam laporan yang menjadi dasar keputusan rilis. Setiap pemeriksaan mencantumkan perintah yang
+<p>${audits.length} laporan yang menjadi dasar keputusan rilis. Setiap pemeriksaan mencantumkan perintah yang
 dijalankan dan hasilnya, sehingga dapat diulang oleh siapa pun yang menaruh berkas sumber di
 direktori yang sama.</p>` +
       cardGrid(audits.map((a) => ({ href: a.url, title: a.title, text: a.desc, meta: a.words + " kata" }))),
@@ -474,9 +651,9 @@ direktori yang sama.</p>` +
 
   const legal = bySection("Legal");
   await emitPage("/legal/", layout({
-    kind: "index", url: "/legal/", title: "Notices dan lisensi",
+    kind: "index", url: "/legal/", title: "Notices dan lisensi", ogType: "website", ldType: "CollectionPage",
     desc: "Pemberitahuan hak, lisensi dependensi, dan notices pihak ketiga.",
-    crumbs: crumbs([["Beranda", "/"], ["Notices dan lisensi"]]),
+    trail: [["Beranda", "/"], ["Notices dan lisensi"]],
     body: `<h1>Notices dan lisensi</h1>
 <p>Projek ini <b>bukan</b> perangkat lunak sumber terbuka OSI. Hak atas materi milik pihak ketiga
 tetap pada pemiliknya. Berkas berikut mencatat batasan penggunaan, dasar hukum tiap dependensi,
@@ -485,11 +662,13 @@ dan atribusi yang diperlukan.</p>` +
   }));
 
   // 6 — halaman khusus.
+  const landing = await substituteFacts(await readText(join(ROOT, "content/pages/landing.html")));
   await emitPage("/", layout({
     kind: "home", url: "/",
     title: "ProletarTech — diagnostik dan analisis ECU sepeda motor",
     desc: "Pustaka Kotlin, utilitas desktop Windows, dan pemindai browser untuk ECU berjaringan K-Line: DTC, live data, analisis ROM, dan checksum.",
-    body: await readText(join(ROOT, "content/pages/landing.html")),
+    ogType: "website", ldType: "WebSite",
+    body: landing,
   }));
 
   const bRaw = await readText(join(ROOT, "content/pages/boundary.md"));
@@ -497,7 +676,8 @@ dan atribusi yang diperlukan.</p>` +
   await emitPage("/boundary/", layout({
     kind: "doc", url: "/boundary/", title: "Batas publikasi",
     desc: "Apa yang sengaja tidak ikut dipublikasikan, mengapa, dan bagaimana hal itu diperiksa.",
-    crumbs: crumbs([["Beranda", "/"], ["Batas publikasi"]]),
+    ogType: "article", ldType: "WebPage",
+    trail: [["Beranda", "/"], ["Batas publikasi"]],
     body: rewriteLinks(renderMarkdown(bRaw), "content/pages/boundary.md", "/boundary/"), toc: TOC,
   }));
 
@@ -505,6 +685,8 @@ dan atribusi yang diperlukan.</p>` +
   await emitPage("/search/", layout({
     kind: "search", url: "/search/", title: "Pencarian",
     desc: "Cari di seluruh dokumentasi, laporan audit, dan halaman projek.",
+    ogType: "website", ldType: "WebPage",
+    trail: [["Beranda", "/"], ["Pencarian"]],
     body: await readText(join(ROOT, "content/pages/search.html")),
   }));
 
@@ -519,7 +701,25 @@ dan atribusi yang diperlukan.</p>` +
     if (rel.endsWith(".html")) {
       let t = data.toString("utf8");
       t = t.replace(/\.\.\/branding\/proletartech-logo\.png/g, "/assets/proletartech-logo.png");
-      t = t.replace("</title>", '</title>\n  <link rel="canonical" href="' + SITE + '/demo/">');
+      // Demo adalah aplikasi mandiri: paletnya meniru aplikasi desktop, jadi color-scheme
+      // dikunci gelap. Metadata berbagi dan data terstruktur tetap disamakan dengan situs.
+      const demoMeta = headMeta({
+        url: "/demo/", noTitle: true, schemes: "dark",
+        title: "ProletarTech — pemindai ECU K-Line di peramban",
+        desc: "Pemindai browser untuk jalur K-Line: hubungkan adapter USB-serial, kirim request baca-saja, lihat respons, DTC, dan live data.",
+        ogType: "website",
+      });
+      const demoLd = JSON.stringify({
+        "@context": "https://schema.org", "@type": "WebApplication", "@id": SITE + "/demo/",
+        "name": "ProletarTech — pemindai ECU K-Line di peramban",
+        "url": SITE + "/demo/", "inLanguage": "id",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Peramban dengan Web Serial API",
+        "featureList": ["Identifikasi ECM lewat K-Line", "Permintaan DTC baca-saja", "Live data dan HUD"],
+        "isPartOf": { "@id": SITE + "/#website" }, "publisher": { "@id": SITE + "/#org" },
+      });
+      t = t.replace("</title>", "</title>\n  " + demoMeta.split("\n").join("\n  ") +
+        `\n  <script type="application/ld+json">${demoLd}</script>`);
       data = Buffer.from(t);
     }
     await emitFile(rel, data);
@@ -528,21 +728,39 @@ dan atribusi yang diperlukan.</p>` +
   // 8 — indeks pencarian, sitemap, robots, 404.
   const plain = (h) => String(h).replace(/<[^>]+>/g, " ")
     .replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim().slice(0, 2600);
+  // Judul bagian menyimpan id anchor supaya hasil pencarian dapat melompat langsung ke
+  // bagiannya, bukan hanya ke atas halaman.
   await emitFile("search.json", JSON.stringify(PAGES.map((p) => ({
     t: p.title, u: p.url, s: p.section, d: p.desc,
     x: plain(p.body),
-    h: p.toc.filter((h) => h.level === 2).map((h) => h.text).slice(0, 14),
+    h: p.toc.filter((h) => h.level === 2).map((h) => ({ t: h.text, i: h.id })).slice(0, 14),
   }))));
+
+  // Angka beranda ikut diterbitkan supaya pembaca dapat memeriksa perintah dan tanggal
+  // pembuatnya tanpa membuka repository sumber.
+  await emitFile("facts.json", JSON.stringify({
+    generated: STAMP,
+    note: "Bilangan yang dipakai halaman muka. DOC_COUNT dan AUDIT_COUNT dihitung dari build ini; " +
+      "sisanya dihitung dari repository sumber dengan perintah pada tiap entri, lalu diperiksa ulang " +
+      "oleh validator situs (check.mjs aturan 12).",
+    build_computed: {
+      DOC_COUNT: { n: bySection("Dokumentasi").length, at: STAMP_DAY },
+      AUDIT_COUNT: { n: bySection("Laporan audit").length, at: STAMP_DAY },
+    },
+    values: FACTS.values,
+  }, null, 2) + "\n");
 
   const urls = [...new Set(["/", "/docs/", "/audit/", "/legal/", "/boundary/", "/changelog/",
     "/contribute/", "/search/", "/demo/", ...PAGES.map((p) => p.url)])];
   await emitFile("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-` + urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n") + "\n</urlset>\n");
+` + urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${STAMP_DAY}</lastmod></url>`).join("\n") + "\n</urlset>\n");
   await emitFile("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   await emitFile("404.html", layout({
     kind: "bare", url: "/404/", title: "Halaman tidak ditemukan",
     desc: "Halaman yang diminta tidak ada di dokumentasi ProletarTech. Gunakan daftar dokumentasi atau pencarian.",
+    ogType: "website", ldType: "WebPage",
+    trail: [["Beranda", "/"], ["Halaman tidak ditemukan"]],
     body: `<h1>404 — halaman tidak ditemukan</h1>
 <p>Alamat yang diminta tidak ada di situs ini. Coba <a class="xref" href="/docs/">daftar dokumentasi</a>
 atau <a class="xref" href="/search/">pencarian</a>.</p>`,

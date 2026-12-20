@@ -16,6 +16,43 @@
   var menuBtn = document.querySelector(".menu-btn");
   var side = document.querySelector(".sidebar");
 
+  /* --------------------------------------------------------- tema terang/gelap
+     Pilihan disimpan di localStorage; skrip penyala di <head> sudah menentukan
+     data-theme sebelum CSS sempat melukis, jadi blok ini hanya menyinkronkan tombol. */
+  (function () {
+    var html = document.documentElement;
+    var btn = document.querySelector(".theme-btn");
+    if (!btn) return;
+    var meta = document.getElementById("theme-color-meta");
+    var ink = { dark: "#0C1017", light: "#F4F1EA" };
+    var sync = function () {
+      var now = html.getAttribute("data-theme") === "light" ? "light" : "dark";
+      btn.setAttribute("aria-pressed", now === "light" ? "true" : "false");
+      if (meta) meta.setAttribute("content", ink[now]);
+    };
+    btn.addEventListener("click", function () {
+      var next = html.getAttribute("data-theme") === "light" ? "dark" : "light";
+      html.setAttribute("data-theme", next);
+      try { localStorage.setItem("pt-theme", next); } catch (err) {}
+      sync();
+    });
+    sync();
+  })();
+
+  /* --------------------------------------------- pintasan "/" untuk mencari */
+  (function () {
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+      var box = document.getElementById("q") || document.querySelector('input[type="search"]');
+      if (!box) return;
+      e.preventDefault();
+      box.focus();
+      if (box.select) box.select();
+    });
+  })();
+
   function setNav(open) {
     body.classList.toggle("nav-open", open);
     if (menuBtn) menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
@@ -133,10 +170,16 @@
       return safe.replace(re, "<mark>$1</mark>");
     };
 
+    /* Indeks menyimpan judul bagian sebagai { t, i } supaya hasil pencarian bisa melompat
+       ke bagian yang cocok, bukan hanya ke atas halaman. Versi lama berupa string polos. */
+    var headsOf = function (page) {
+      return (page.h || []).map(function (x) { return typeof x === "string" ? x : (x && x.t) || ""; });
+    };
+
     var score = function (page, terms) {
       var title = (page.t || "").toLowerCase();
       var body = (page.x || "").toLowerCase();
-      var hay = (title + " " + (page.d || "") + " " + (page.h || []).join(" ") + " " + body).toLowerCase();
+      var hay = (title + " " + (page.d || "") + " " + headsOf(page).join(" ") + " " + body).toLowerCase();
       var total = 0;
       for (var i = 0; i < terms.length; i++) {
         var t = terms[i], at = hay.indexOf(t);
@@ -144,7 +187,7 @@
         total += 8 - Math.min(6, at / 40);
         if (title.indexOf(t) === 0) total += 16;
         else if (title.indexOf(t) > 0) total += 9;
-        if ((page.h || []).join(" ").toLowerCase().indexOf(t) >= 0) total += 3;
+        if (headsOf(page).join(" ").toLowerCase().indexOf(t) >= 0) total += 3;
         else if (body.indexOf(t) >= 0) total += 2;
       }
       return total;
@@ -160,14 +203,32 @@
       return (a > 0 ? "…" : "") + body.slice(a, b).trim() + (b < body.length ? "…" : "");
     };
 
+    var SUGGEST = ["wake pulse", "checksum", "0x7A", "live data", "KWP2000", "fixture"];
+
+    var chips = function () {
+      var p = document.createElement("p");
+      p.className = "suggest";
+      p.append("Coba: ");
+      SUGGEST.forEach(function (term, i) {
+        if (i) p.append(" · ");
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = term;
+        b.addEventListener("click", function () { box.value = term; box.focus(); run(); });
+        p.append(b);
+      });
+      return p;
+    };
+
     var paint = function (rows, terms, term) {
       if (!rows.length) {
         var p = document.createElement("p");
         p.className = "search-meta";
         p.textContent = 'Tidak ada halaman yang cocok dengan "' + term + '".';
-        out.replaceChildren(p);
+        out.replaceChildren(p, chips());
         return;
       }
+      // Chip bagian dipasang di luar tautan hasil: tautan di dalam tautan bukan HTML yang sah.
       out.replaceChildren.apply(out, rows.map(function (r) {
         var a = document.createElement("a");
         a.className = "result";
@@ -179,12 +240,25 @@
         h3.innerHTML = highlight(r.t, terms);
         var d = document.createElement("p");
         d.innerHTML = highlight(snippet(r, terms) || r.d || "", terms);
-        var h = document.createElement("p");
-        h.className = "hitlist";
-        h.innerHTML = (r.h || []).slice(0, 5).map(function (x) { return highlight(x, terms); }).join(" · ");
-        a.replaceChildren(sec, h3, d, h);
-        if (!(r.h || []).length) h.remove();
-        return a;
+        a.replaceChildren(sec, h3, d);
+        var hit = document.createElement("p");
+        hit.className = "hitlist";
+        var heads = (r.h || []).slice(0, 6);
+        if (!heads.length) return a;
+        hit.append("Bagian yang cocok: ");
+        heads.forEach(function (x, i) {
+          if (i) hit.append(" · ");
+          var label = typeof x === "string" ? x : (x.t || "");
+          if (!x.i) { hit.append(label); return; }
+          var link = document.createElement("a");
+          link.href = escapeHtml(r.u) + "#" + escapeHtml(x.i);
+          link.innerHTML = highlight(label, terms);
+          hit.append(link);
+        });
+        var wrap = document.createElement("div");
+        wrap.className = "hit";
+        wrap.replaceChildren(a, hit);
+        return wrap;
       }));
     };
 
@@ -193,8 +267,11 @@
       var terms = termsOf(term);
       if (!INDEX) return;
       if (!terms.length) {
-        out.replaceChildren();
         if (meta) meta.textContent = "Indeks memuat " + INDEX.length + " halaman.";
+        var lead = document.createElement("p");
+        lead.className = "search-meta";
+        lead.textContent = "Ketik untuk mencari di judul dokumen, judul bagian, dan isi.";
+        out.replaceChildren(lead, chips());
         return;
       }
       var rows = INDEX.map(function (p) { return { p: p, s: score(p, terms) }; })
@@ -229,6 +306,9 @@
   (function () {
     var outs = Array.prototype.slice.call(document.querySelectorAll("[data-sim]"));
     if (!outs.length) return;
+    // Tanpa gerak tidak ada deret yang digambar, jadi ruang sparkline dihapus supaya
+    // panel tidak menyisakan strip kosong.
+    if (reduce) document.querySelectorAll(".spark").forEach(function (s) { s.remove(); });
 
     var spec = {
       rpm: { min: 820, max: 9400, fmt: function (v) { return Math.round(v).toLocaleString("id-ID"); } },

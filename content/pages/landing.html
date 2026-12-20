@@ -32,13 +32,15 @@
 <section class="band">
   <p class="kicker">Ukuran projek</p>
   <h2 class="band-title">Angka yang dapat diperiksa ulang</h2>
-  <p class="band-note">Semua bilangan berikut dihitung dari berkas sumber di repository, bukan dari perkiraan.</p>
+  <p class="band-note">Semua bilangan berikut dihitung dari berkas sumber di repository, bukan dari perkiraan.
+    Setiap angka membawa perintah dan tanggal perhitungan di <a class="xref" href="/facts.json"><code>facts.json</code></a>
+    dan diperiksa ulang oleh validator saat halaman ini dibangun ({{FACT_DATE:KOTLIN_LINES}}).</p>
   <div class="stats">
-    <div class="stat"><b>51.301</b><span>baris Kotlin pada <code>core</code> dan <code>app</code></span></div>
-    <div class="stat"><b>52.399</b><span>baris C# pada utilitas desktop</span></div>
-    <div class="stat"><b>24</b><span>dokumen teknis</span></div>
-    <div class="stat"><b>6</b><span>laporan audit</span></div>
-    <div class="stat"><b>236</b><span>pemeriksaan mandiri desktop, lulus</span></div>
+    <div class="stat"><b>{{FACT:KOTLIN_LINES}}</b><span>baris Kotlin pada <code>core</code> dan <code>app</code></span></div>
+    <div class="stat"><b>{{FACT:CSHARP_LINES}}</b><span>baris C# pada utilitas desktop</span></div>
+    <div class="stat"><b>{{FACT:DOC_COUNT}}</b><span>dokumen teknis</span></div>
+    <div class="stat"><b>{{FACT:AUDIT_COUNT}}</b><span>laporan audit</span></div>
+    <div class="stat"><b>{{FACT:DESKTOP_CHECKS}}</b><span>pemeriksaan mandiri desktop, lulus</span></div>
   </div>
 </section>
 
@@ -158,7 +160,7 @@
     <a class="card" href="/docs/testing-guide/"><h3>Panduan uji</h3><p>Cara menjalankan unit test, fixture, dan validator dataset.</p></a>
     <a class="card" href="/docs/usb-adapter-guide/"><h3>Panduan adapter USB</h3><p>Penyambungan adapter, tingkat sinyal, dan kesalahan yang sering muncul.</p></a>
   </div>
-  <p><a class="btn btn-ghost" href="/docs/">Lihat seluruh 24 dokumen →</a></p>
+  <p><a class="btn btn-ghost" href="/docs/">Lihat seluruh {{FACT:DOC_COUNT}} dokumen →</a></p>
 </section>
 
 <section class="band">

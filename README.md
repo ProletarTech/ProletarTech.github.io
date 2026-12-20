@@ -15,11 +15,11 @@ Batasnya dijelaskan di <https://proletartech.github.io/boundary/>.
 | `build.mjs` | Generator situs statis; membaca `content/` dan `static/`, menulis `_site/` |
 | `check.mjs` | Validator hasil build: tautan mati, sisa Markdown, materi terlarang, metadata |
 | `serve.mjs` | Server pratinjau lokal untuk `_site/` |
-| `content/docs/` | 24 dokumen teknis (Markdown, disalin dari repo sumber) |
-| `content/audit/` | 6 laporan audit |
+| `content/docs/` | dokumen teknis (Markdown, disalin dari repo sumber) |
+| `content/audit/` | laporan audit |
 | `content/legal/` | Notice hak, lisensi dependensi, notices pihak ketiga |
 | `content/repo/` | `CHANGELOG.md`, `CONTRIBUTING.md` |
-| `content/pages/` | Beranda, halaman batas publikasi, kerangka pencarian |
+| `content/pages/` | Beranda, halaman batas publikasi, kerangka pencarian, `facts.json` |
 | `static/` | `brand.css`, `brand.js`, logo, dan demo `web/` |
 | `.github/workflows/deploy-pages.yml` | Build dan deploy ke Pages |
 
@@ -44,12 +44,20 @@ node serve.mjs     # pratinjau di http://127.0.0.1:8099
 7. nama modul profil pihak ketiga dan jalur aset internal repo tidak muncul;
 8. `git ls-files` tidak melacak artefak terlarang;
 9. dengan `PROLETARTECH_SRC` diisi: setiap salinan di `content/` identik dengan berkas aslinya di repo sumber;
-10. setiap `github.com/<pemilik>/<repo>` yang dikutip halaman publik tercatat di `content/legal/THIRD_PARTY_NOTICES.md` (kecuali organisasi `ProletarTech` sendiri).
+10. setiap `github.com/<pemilik>/<repo>` yang dikutip halaman publik tercatat di `content/legal/THIRD_PARTY_NOTICES.md` (kecuali organisasi `ProletarTech` sendiri);
+11. metadata berbagi (`og:image`, `twitter:card`), JSON-LD yang dapat diurai, favicon yang benar-benar ada, `lastmod` sitemap, penyala tema di setiap halaman, dan `th scope` pada tabel;
+12. bilangan pada beranda: `facts.json` harus punya `n`, tanggal, perintah, dan cakupan; halaman muka harus menampilkannya; dengan `PROLETARTECH_SRC` diisi, jumlah baris Kotlin dan C# dihitung ulang dari sumber dan wajib sama.
+
+```sh
+# hanya di Windows: jalankan pemeriksaan mandiri desktop dan cocokkan jumlahnya
+PROLETARTECH_SRC=/path/to/repo-sumber PROLETARTECH_RUN_TESTS=1 node check.mjs
+```
 
 ## Penerbitan
 
 Push ke `main` menjalankan workflow `deploy-pages.yml`: `node build.mjs`,
-assertion berkas kunci, lalu `actions/configure-pages` + `upload-pages-artifact`.
+assertion berkas kunci, `node check.mjs`, lalu `actions/configure-pages` + `upload-pages-artifact`.
+Situs tidak diterbitkan bila validator gagal.
 Situs tampil di <https://proletartech.github.io/>.
 
 ## Menyinkronkan ulang dari repo sumber

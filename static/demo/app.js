@@ -547,15 +547,15 @@ function initMap() {
   const validAxis = values => Array.isArray(values) && values.length >= 2 &&
     values.every((value, index) => Number.isFinite(value) && (index === 0 || value > values[index - 1]));
   const renderMap = map => {
-    const header = `<tr><th>RPM \\ Load</th>${map.axes.load.map(load => `<th>${load}</th>`).join("")}</tr>`;
+    const header = `<tr><th scope="colgroup">RPM \\ Load</th>${map.axes.load.map(load => `<th scope="col">${load}</th>`).join("")}</tr>`;
     const values = map.cells.flat();
     const { min, max } = mapValueRange(values);
     const rows = map.cells.map((row, index) =>
-      `<tr><th>${map.axes.rpm[index]}</th>${row.map((value, column) =>
+      `<tr><th scope="row">${map.axes.rpm[index]}</th>${row.map((value, column) =>
         `<td style="background-color:${mapHeatColor(value, min, max)}"><input class="map-cell" type="number" step="any" data-row="${index}" data-column="${column}" value="${value}" aria-label="RPM ${map.axes.rpm[index]}, load ${map.axes.load[column]}"></td>`
       ).join("")}</tr>`
     ).join("");
-    el("mapTable").innerHTML = `<table class="map-table">${header}${rows}</table>`;
+    el("mapTable").innerHTML = `<table class="map-table" aria-label="Peta nilai menurut RPM dan beban">${header}${rows}</table>`;
     renderMapVisuals();
   };
   document.querySelectorAll(".map-view-tab").forEach(button => {
@@ -2008,7 +2008,7 @@ function renderProfileCatalog() {
     `${filtered.length} dari ${state.ecuProfiles.length} profil ditampilkan · ${matchableCount} memiliki ID ECU`;
   el("profileCatalogResults").innerHTML = filtered.length ? `
     <table class="profile-catalog-table">
-      <thead><tr><th>#</th><th>Label profil</th><th>ECM ID</th><th>File referensi</th></tr></thead>
+      <thead><tr><th scope="col">#</th><th scope="col">Label profil</th><th scope="col">ECM ID</th><th scope="col">Berkas referensi</th></tr></thead>
       <tbody>${filtered.map(profile => `
         <tr>
           <td>${profile.index}</td>

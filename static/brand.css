@@ -1,6 +1,8 @@
 /* ProletarTech — token warna salinan desktop/UiPalette.cs supaya situs dan aplikasi
    berbicara dengan bahasa visual yang sama. */
 :root {
+  color-scheme: dark;
+
   --form: #0C1017;
   --page: #0E131B;
   --panel: #111720;
@@ -38,6 +40,95 @@
   --ease: cubic-bezier(.22, .61, .36, 1);
   --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
   --sans: system-ui, -apple-system, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
+
+  /* permukaan yang ikut berubah saat tema terang aktif */
+  --topbar-bg: rgba(12, 16, 23, .93);
+  --logo-plate: #23252B;
+  --code-ink: #CDD4DD;
+  --chip-bg: rgba(27, 35, 46, .8);
+  --ghost-bg: rgba(22, 30, 41, .6);
+  --xref-line: rgba(240, 211, 154, .4);
+  --mark-bg: rgba(240, 211, 154, .22);
+  --mark-ink: #FAE1B2;
+  --glow-a: rgba(240, 211, 154, .075);
+  --glow-b: rgba(110, 169, 236, .06);
+  --ok-soft: rgba(142, 205, 162, .1); --ok-line: rgba(142, 205, 162, .45);
+  --warn-soft: rgba(226, 186, 128, .1); --warn-line: rgba(226, 186, 128, .45);
+  --info-soft: rgba(110, 169, 236, .1); --info-line: rgba(110, 169, 236, .45);
+  --accent-fill: #F0D39A;
+  --accent-ink: #12161D;
+  --scrim: rgba(6, 9, 14, .66);
+}
+
+/* Tema terang: token permukaan ditukar, bukan aturan komponen ditulis ulang. Nilai
+   dipilih supaya kontras teks tetap lolos AA pada kertas hangat (#F7F4EE). */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --form: #E9E3D6;
+  --page: #F7F4EE;
+  --panel: #FDFBF7;
+  --panel-alt: #F1EBDE;
+  --raised: #E7E0D0;
+  --field: #FFFDFA;
+  --output: #F3EFE5;
+  --grid: #EFE9DC;
+
+  --text: #171C24;
+  --body: #3A424E;
+  --detail: #2B333F;
+  --muted: #59636F;
+  --dim: #6E7783;
+  --header: #59421A;
+
+  --border: #D4CBB8;
+  --border-strong: #C4BAA5;
+  --border-hover: #A99E86;
+  --line-soft: #E4DDCC;
+
+  --accent: #8A6216;
+  --accent-dim: #A57C2A;
+  --accent-hot: #6E4C0E;
+  --ok: #2C7647;
+  --err: #9E4436;
+  --info: #2A5F92;
+  --warn: #8A5E0F;
+  --teal: #1C7567;
+
+  --shadow: 0 10px 26px rgba(74, 60, 33, .13);
+  --topbar-bg: rgba(247, 244, 238, .93);
+  --logo-plate: #E2DAC8;
+  --code-ink: #232B36;
+  --chip-bg: rgba(231, 224, 208, .85);
+  --ghost-bg: rgba(241, 235, 222, .8);
+  --xref-line: rgba(138, 98, 22, .45);
+  --mark-bg: rgba(240, 211, 154, .5);
+  --mark-ink: #241B06;
+  --glow-a: rgba(196, 152, 63, .16);
+  --glow-b: rgba(85, 138, 196, .12);
+  --ok-soft: rgba(44, 118, 71, .1); --ok-line: rgba(44, 118, 71, .38);
+  --warn-soft: rgba(138, 94, 15, .12); --warn-line: rgba(138, 94, 15, .38);
+  --info-soft: rgba(42, 95, 146, .1); --info-line: rgba(42, 95, 146, .36);
+  --accent-fill: #F2D9A6;
+  --accent-ink: #241B06;
+  --scrim: rgba(46, 38, 22, .35);
+}
+
+/* Jalur dekoratif pada hero digambar dengan warna transparan yang dirancang untuk latar
+   gelap; di tema terang warnanya dinaikkan supaya tetap terlihat. */
+[data-theme="light"] .trace path { stroke: rgba(138, 98, 22, .38); }
+[data-theme="light"] .trace path:nth-of-type(2) { stroke: rgba(42, 95, 146, .34); }
+[data-theme="light"] .trace .pulse { fill: #8A6216; }
+[data-theme="light"] .trace circle:nth-of-type(2) { fill: #2A5F92; }
+
+/* Bingkai demo menggambarkan perangkat, jadi permukaan instrumen tetap gelap di kedua
+   tema; token ditukar lokal sehingga isinya ikut tanpa aturan per-kelas. */
+[data-theme="light"] .demo-frame {
+  --page: #0E131B; --panel: #111720; --output: #0A0E14; --grid: #131A24;
+  --text: #E8E7E3; --body: #B9C1CB; --muted: #96A1AF; --dim: #7C8898;
+  --border: #303C4E; --line-soft: #28303C; --accent: #F0D39A; --accent-hot: #FAE1B2;
+  border-color: #303C4E;
+  box-shadow: 0 14px 34px rgba(74, 60, 33, .18);
 }
 
 * { box-sizing: border-box; }
@@ -57,8 +148,8 @@ body::before {
   content: "";
   position: fixed; inset: 0;
   background:
-    radial-gradient(1100px 520px at 12% -8%, rgba(240, 211, 154, .075), transparent 62%),
-    radial-gradient(900px 480px at 92% 4%, rgba(110, 169, 236, .06), transparent 60%);
+    radial-gradient(1100px 520px at 12% -8%, var(--glow-a), transparent 62%),
+    radial-gradient(900px 480px at 92% 4%, var(--glow-b), transparent 60%);
   pointer-events: none; z-index: 0;
 }
 
@@ -70,7 +161,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 
 .skip {
   position: absolute; left: -9999px; top: 0; z-index: 60;
-  background: var(--accent); color: #12161D; padding: 10px 16px; border-radius: 0 0 8px 0; font-weight: 600;
+  background: var(--accent-fill); color: var(--accent-ink); padding: 10px 16px; border-radius: 0 0 8px 0; font-weight: 600;
 }
 .skip:focus { left: 0; }
 
@@ -80,14 +171,14 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   position: sticky; top: 0; z-index: 30;
   display: flex; align-items: center; gap: 18px;
   padding: 12px clamp(16px, 3vw, 34px);
-  background: rgba(12, 16, 23, .93);
+  background: var(--topbar-bg);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line-soft);
 }
 
 .brand { display: flex; align-items: center; gap: 11px; color: var(--text); flex: none; }
 .brand:hover { color: var(--text); text-decoration: none; }
-.brand img { border-radius: 8px; background: #23252B; padding: 3px; }
+.brand img { border-radius: 8px; background: var(--logo-plate); padding: 3px; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-text b { font-size: 16px; letter-spacing: .02em; }
 .brand-text i { font-style: normal; font-size: 11px; color: var(--dim); letter-spacing: .04em; }
@@ -113,6 +204,47 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   transition: color .16s, background .16s;
 }
 .topnav a:hover { color: var(--accent); background: var(--panel-alt); text-decoration: none; }
+.topnav a.active { color: var(--accent); background: var(--panel-alt); font-weight: 600; }
+
+.search-field { position: relative; display: flex; flex: 1; min-width: 0; }
+.search-field input { padding-right: 34px; }
+.kbd-hint {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  font: 11px var(--mono); color: var(--dim); background: var(--panel-alt);
+  border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px;
+  pointer-events: none; transition: opacity .14s;
+}
+.search-field input:focus + .kbd-hint, .search-field input:not(:placeholder-shown) + .kbd-hint { opacity: 0; }
+
+.theme-btn {
+  display: inline-flex; align-items: center; gap: 7px; flex: none;
+  background: var(--raised); border: 1px solid var(--border); color: var(--detail);
+  border-radius: var(--radius-sm); padding: 7px 11px; font: inherit; font-size: 13px; cursor: pointer;
+  transition: color .16s, border-color .16s, background .16s;
+}
+.theme-btn:hover { color: var(--accent); border-color: var(--accent-dim); }
+.theme-btn .i-sun { display: none; }
+[data-theme="light"] .theme-btn .i-sun { display: block; }
+[data-theme="light"] .theme-btn .i-moon { display: none; }
+.theme-label { display: none; }
+@media (min-width: 901px) { .theme-label { display: inline; } }
+
+.totop { white-space: nowrap; }
+.totop:hover { color: var(--accent); }
+
+.hitlist { font-size: 11.5px; color: var(--dim); font-family: var(--mono); overflow-wrap: anywhere; }
+.hit { margin-bottom: 14px; }
+.hit .result { margin-bottom: 5px; }
+.hitlist mark, .suggest mark { background: var(--mark-bg); color: var(--mark-ink); border-radius: 3px; padding: 0 2px; }
+.hitlist a { color: var(--dim); border-bottom: 1px dotted var(--xref-line); }
+.hitlist a:hover { color: var(--accent); }
+
+.suggest { font-size: 12.5px; color: var(--dim); margin: 0 0 20px; }
+.suggest button {
+  background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+  font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+}
+.suggest button:hover { color: var(--accent); border-color: var(--accent-dim); }
 
 .menu-btn, .side-close { display: none; }
 
@@ -185,7 +317,7 @@ main { min-width: 0; padding-bottom: 40px; }
 .path-ref { color: var(--muted); }
 .anchor { color: var(--border-hover); font-weight: 400; opacity: 0; transition: opacity .14s; }
 h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
-.xref { border-bottom: 1px dotted rgba(240, 211, 154, .4); }
+.xref { border-bottom: 1px dotted var(--xref-line); }
 .xref:hover { border-bottom-color: var(--accent-hot); }
 
 /* tabel: konten dokumen didominasi tabel status, jadi prioritas tampilan */
@@ -204,7 +336,7 @@ table code { white-space: nowrap; }
 
 .code-block { position: relative; margin: 4px 0 22px; background: var(--output); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
 .code-block pre { margin: 0; padding: 15px 17px; overflow-x: auto; }
-.code-block code { font: 12.6px/1.7 var(--mono); color: #CDD4DD; background: none; border: 0; padding: 0; }
+.code-block code { font: 12.6px/1.7 var(--mono); color: var(--code-ink); background: none; border: 0; padding: 0; }
 .code-block::after {
   content: attr(data-lang); position: absolute; top: 0; right: 0;
   font: 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim);
@@ -288,15 +420,15 @@ table code { white-space: nowrap; }
 .hero h1 em { font-style: normal; color: var(--accent); }
 .hero .lede { font-size: clamp(15px, 1.9vw, 18.5px); color: var(--detail); max-width: 62ch; margin: 0 0 28px; }
 .hero-scope { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; padding: 0; list-style: none; }
-.hero-scope li { font-size: 12.5px; color: var(--muted); background: rgba(27, 35, 46, .8); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; }
+.hero-scope li { font-size: 12.5px; color: var(--muted); background: var(--chip-bg); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn {
   display: inline-flex; align-items: center; gap: 9px; padding: 11px 20px; border-radius: var(--radius-sm);
   font-size: 14px; font-weight: 600; border: 1px solid transparent; transition: transform .18s var(--ease), box-shadow .18s, background .18s, border-color .18s;
 }
-.btn-primary { background: var(--accent); color: #12161D; }
-.btn-primary:hover { background: var(--accent-hot); color: #12161D; text-decoration: none; transform: translateY(-2px); box-shadow: 0 8px 22px rgba(240, 211, 154, .22); }
-.btn-ghost { border-color: var(--border-strong); color: var(--detail); background: rgba(22, 30, 41, .6); }
+.btn-primary { background: var(--accent-fill); color: var(--accent-ink); }
+.btn-primary:hover { background: var(--accent-hot); color: var(--accent-ink); text-decoration: none; transform: translateY(-2px); box-shadow: 0 8px 22px rgba(240, 211, 154, .22); }
+.btn-ghost { border-color: var(--border-strong); color: var(--detail); background: var(--ghost-bg); }
 .btn-ghost:hover { border-color: var(--accent-dim); color: var(--accent); text-decoration: none; transform: translateY(-2px); }
 
 .trace { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .5; }
@@ -347,9 +479,9 @@ table code { white-space: nowrap; }
 .status-list li:first-child { border-top: 0; }
 .status-list b { color: var(--text); font-weight: 600; }
 .badge { justify-self: start; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid; font-weight: 650; white-space: nowrap; }
-.badge-ok { color: var(--ok); border-color: rgba(142, 205, 162, .45); background: rgba(142, 205, 162, .1); }
-.badge-warn { color: var(--warn); border-color: rgba(226, 186, 128, .45); background: rgba(226, 186, 128, .1); }
-.badge-info { color: var(--info); border-color: rgba(110, 169, 236, .45); background: rgba(110, 169, 236, .1); }
+.badge-ok { color: var(--ok); border-color: var(--ok-line); background: var(--ok-soft); }
+.badge-warn { color: var(--warn); border-color: var(--warn-line); background: var(--warn-soft); }
+.badge-info { color: var(--info); border-color: var(--info-line); background: var(--info-soft); }
 .badge-dim { color: var(--dim); border-color: var(--border); background: var(--field); }
 .status-list small { color: var(--muted); }
 
@@ -368,7 +500,7 @@ table code { white-space: nowrap; }
 .result h3 { margin: 0 0 4px; font-size: 15px; color: var(--text); }
 .result .sec { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-dim); }
 .result p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-.result mark { background: rgba(240, 211, 154, .22); color: var(--accent-hot); border-radius: 3px; padding: 0 2px; }
+.result mark { background: var(--mark-bg); color: var(--mark-ink); border-radius: 3px; padding: 0 2px; }
 
 /* --------------------------------------------------------------- animasi */
 
@@ -416,7 +548,7 @@ table code { white-space: nowrap; }
     display: block; margin-bottom: 14px; background: var(--raised); border: 1px solid var(--border);
     color: var(--detail); border-radius: var(--radius-sm); padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer;
   }
-  body.nav-open::after { content: ""; position: fixed; inset: 0; background: rgba(6, 9, 14, .66); z-index: 35; }
+  body.nav-open::after { content: ""; position: fixed; inset: 0; background: var(--scrim); z-index: 35; }
   .status-list li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .badge { justify-self: start; }
 }

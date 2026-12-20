@@ -35,7 +35,14 @@ jobs:
           echo "html  : $(find _site -name '*.html' | wc -l)"
           test -s _site/index.html
           test -s _site/search.json
+          test -s _site/facts.json
           test -s _site/demo/index.html
+
+      # Situs tidak diterbitkan sebelum validator lulus. Di CI, PROLETARTECH_SRC tidak diisi
+      # sehingga pemeriksaan drift dan hitung ulang baris dilewati dengan catatan; aturan
+      # metadata, data terstruktur, dan aksesibilitas tetap berjalan.
+      - name: Periksa hasil bangun
+        run: node check.mjs
 
       - uses: actions/configure-pages@v5
 

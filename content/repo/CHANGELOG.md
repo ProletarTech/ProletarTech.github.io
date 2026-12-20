@@ -148,6 +148,15 @@ Yang berlaku untuk materi di situs ini:
 - [Dekoding sensor](/docs/sensor-decoding/) §11 mendefinisikan kelas bukti `CAPTURE_VERIFIED`, `OWNER_CONFIRMED`, dan `RAW_ONLY`, supaya angka kandidat tidak terbaca sebagai verifikasi lintas model.
 - Teks demo tidak lagi menyebut konstanta konversi dari sumber tanpa lisensi; hanya tautan provenance yang tersisa. Validator situs kini menuntut setiap repo yang dikutip halaman publik tercatat di notices.
 
+### 2026-12-20 — penyempurnaan halaman publik
+
+- Bilangan pada beranda tidak lagi diketik ulang. [facts.json](/facts.json) menyimpan nilai, tanggal, perintah, dan cakupannya; generator menyisipkannya ke halaman, dan validator menghitung ulang jumlah baris Kotlin serta C# langsung dari repository sumber. Pemeriksaan mandiri desktop dijalankan ulang pada Windows: `PASS=236 FAIL=0`, sama dengan angka yang ditampilkan.
+- Setiap halaman membawa metadata berbagi (pratinjau tautan), blok JSON-LD `TechArticle`/`CollectionPage`/`WebPage` dengan breadcrumb, `WebSite` + `SearchAction` pada beranda, dan `WebApplication` pada demo. Data terstruktur sengaja tidak menautkan repository pengembangan yang bersifat privat.
+- Tema terang ditambahkan dan dapat dipilih dari bilah atas; pilihan tersimpan dan diterapkan sebelum CSS melukis sehingga tidak ada kedip gelap. Bingkai demo tetap gelap karena menggambarkan perangkat, bukan karena tema belum diterapkan.
+- Hasil pencarian kini melompat ke bagian yang cocok (`url#anchor`), bukan hanya ke atas halaman; tombol `/` memusatkan kolom cari; pencarian kosong menawarkan istilah yang ada di indeks.
+- Aksesibilitas dan rajalan: `th scope` pada seluruh tabel (termasuk tabel yang dibangun demo), `aria-current` pada navigasi aktif, tautan "Ke atas", `sizes` pada favicon `.ico`, `lastmod` pada sitemap.
+- Workflow penerbitan menjalankan `node check.mjs` sebelum artefak diunggah. Halaman tidak lagi terbit bila validator gagal.
+
 ## Riwayat referensi internal (bukan changelog publikasi)
 
 - Build `141126`, `151126`, dan `161126` adalah APK yang dianalisis. Build `161126` menjadi referensi utama perilaku.

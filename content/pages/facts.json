@@ -1,0 +1,27 @@
+{
+  "_note": "Angka yang muncul di halaman muka. Setiap nilai punya perintah pembuatan dan tanggal perhitungan; check.mjs (aturan 12) menghitung ulang yang berasrama pada repository sumber dan gagal bila berbeda. Jangan mengedit n tanpa menjalankan ulang how.",
+  "source_repo": "repository sumber privat ProletarTech (jalur lokal diberi lewat PROLETARTECH_SRC)",
+  "values": {
+    "KOTLIN_LINES": {
+      "n": 51301,
+      "unit": "baris",
+      "at": "2026-12-20",
+      "how": "find core app -name '*.kt' -print0 | xargs -0 wc -l | tail -1",
+      "scope": "modul :core dan :app pada repository sumber"
+    },
+    "CSHARP_LINES": {
+      "n": 52399,
+      "unit": "baris",
+      "at": "2026-12-20",
+      "how": "find desktop -name '*.cs' -not -path '*/obj/*' -print0 | xargs -0 wc -l | tail -1",
+      "scope": "utilitas desktop, berkas hasil build dikecualikan"
+    },
+    "DESKTOP_CHECKS": {
+      "n": 236,
+      "unit": "pemeriksaan",
+      "at": "2026-12-20",
+      "how": "cd desktop && MSYS_NO_PATHCONV=1 ./Run-Tests.bat",
+      "scope": "pemeriksaan mandiri desktop; dihitung sebagai jumlah baris PASS, semuanya lulus (FAIL=0)"
+    }
+  }
+}

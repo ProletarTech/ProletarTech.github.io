@@ -111,10 +111,10 @@ for (const [w, n] of softHits) notes.push(`jalur/nama historis "${w}" muncul di 
 
 // 5. berkas wajib
 const required = [
-  "index.html", "404.html", "sitemap.xml", "robots.txt", "search.json",
+  "index.html", "404.html", "sitemap.xml", "robots.txt", "search.json", "facts.json",
   "docs/index.html", "demo/index.html", "search/index.html", "boundary/index.html",
   "legal/index.html", "changelog/index.html", "contribute/index.html",
-  "brand.css", "brand.js", "assets/proletartech-logo.png",
+  "brand.css", "brand.js", "assets/proletartech-logo.png", "assets/proletartech-logo.ico",
 ];
 for (const r of required) {
   if (!existsSync(join(SITE, r))) problems.push(`berkas wajib hilang: ${r}`);
@@ -205,6 +205,135 @@ for (const slug of [...citedRepos].sort()) {
   }
 }
 notes.push(`kutipan repository eksternal diperiksa terhadap notices: ${citedRepos.size} repo.`);
+
+// 11. metadata berbagi, data terstruktur, dan penanda aksesibilitas.
+const ldCount = { total: 0 };
+for (const f of pages) {
+  const rel = "/" + relative(SITE, f).split("\\").join("/");
+  const html = readFileSync(f, "utf8");
+  const og = html.match(/<meta property="og:image" content="[^"]*"/);
+  if (!og) problems.push(`og:image hilang di ${rel}`);
+  else {
+    const target = og[0].replace(/^.*content="/, "").replace(/"$/, "").replace(/^https?:\/\/[^/]+/, "");
+    if (!known.has(target)) problems.push(`og:image menunjuk berkas mati di ${rel}: ${target}`);
+  }
+  if (!/<meta name="twitter:card" content="([^"]+)"/.test(html)) problems.push(`twitter:card hilang di ${rel}`);
+  if (!/<meta name="theme-color" content="#[0-9A-Fa-f]{6}" id="theme-color-meta">/.test(html)) {
+    problems.push(`theme-color hilang atau tidak valid di ${rel}`);
+  }
+  if (!/<link rel="icon" href="(\/[^"]+)"/.test(html)) problems.push(`favicon tidak dideklarasikan di ${rel}`);
+  else if (!known.has(RegExp.$1)) problems.push(`favicon menunjuk berkas mati: ${RegExp.$1}`);
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    ldCount.total++;
+    let node;
+    try { node = JSON.parse(m[1]); } catch { problems.push(`JSON-LD rusak di ${rel}`); continue; }
+    const nodes = Array.isArray(node) ? node : [node];
+    for (const n of nodes) if (!n || !n["@type"]) problems.push(`JSON-LD tanpa @type di ${rel}`);
+  }
+  if (rel === "/demo/index.html") {
+    // Aplikasi instrumen memang dipertahankan gelap di kedua tema; kalau begitu,
+    // keputusannya harus tertulis di metadata halaman, bukan kebetulan.
+    if (!/<meta name="color-scheme" content="dark">/.test(html)) {
+      problems.push("demo tidak menyatakan color-scheme gelap");
+    }
+  } else {
+    if (!/<html lang="id" data-theme="(dark|light)"/.test(html)) problems.push(`penyala tema hilang di ${rel}`);
+    if (!/<button class="theme-btn"/.test(html)) problems.push(`tombol tema hilang di ${rel}`);
+  }
+  if (/<table\b/.test(html) && !/<th scope="(col|row|colgroup)"/.test(html)) problems.push(`tabel tanpa th scope di ${rel}`);
+}
+for (const f of files) {
+  const text = readFileSync(f, "utf8");
+  if (/\{\{FACT/.test(text)) problems.push(`placeholder fakta tidak terisi: ${relative(SITE, f).split("\\").join("/")}`);
+}
+const sm = readFileSync(join(SITE, "sitemap.xml"), "utf8");
+for (const m of sm.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1])) { problems.push(`sitemap lastmod bukan tanggal ISO: ${m[1]}`); break; }
+}
+notes.push(`metadata share + JSON-LD diperiksa di ${pages.length} halaman (${ldCount.total} blok berstruktur).`);
+
+// 12. angka beranda dihitung ulang, bukan dipercaya dari berkas.
+const FACTS_FILE = join(ROOT, "content/pages/facts.json");
+if (!existsSync(FACTS_FILE)) {
+  problems.push("content/pages/facts.json hilang; bilangan beranda tidak punya sumber");
+} else {
+  const facts = JSON.parse(readFileSync(FACTS_FILE, "utf8"));
+  const vals = facts.values || {};
+  for (const [key, v] of Object.entries(vals)) {
+    if (!Number.isFinite(v.n) || v.n < 0) problems.push(`facts.json ${key}: n bukan bilangan`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.at || "")) problems.push(`facts.json ${key}: at bukan tanggal ISO`);
+    if (!v.how || !v.scope) problems.push(`facts.json ${key}: how/scope kosong`);
+    const shown = (v.n || 0).toLocaleString("id-ID");
+    if (!readFileSync(join(SITE, "index.html"), "utf8").includes(shown)) {
+      problems.push(`beranda tidak menampilkan ${key}=${shown}`);
+    }
+  }
+  // wc -l menghitung jumlah baris terminasi newline; memakai angka yang sama supaya
+  // perintah pada facts.json dapat diulang pembaca dan memberi hasil identik.
+  const countLines = (dir, ext, skip) => {
+    let total = 0;
+    if (!existsSync(dir)) return -1;
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) {
+        if (skip && skip.test(name)) continue;
+        total += countLines(p, ext, skip);
+      } else if (name.endsWith(ext)) {
+        total += (readFileSync(p, "utf8").match(/\n/g) || []).length;
+      }
+    }
+    return total;
+  };
+  const recompute = [];
+  if (SRC && existsSync(SRC)) {
+    const kt = [join(SRC, "core"), join(SRC, "app")]
+      .map((d) => countLines(d, ".kt", /^obj$|^bin$|^build$/)).reduce((a, b) => a + Math.max(0, b), 0);
+    const cs = countLines(join(SRC, "desktop"), ".cs", /^obj$|^bin$|^build$/);
+    if (vals.KOTLIN_LINES && kt >= 0) {
+      recompute.push(`Kotlin ${kt} vs ${vals.KOTLIN_LINES.n}`);
+      if (kt !== vals.KOTLIN_LINES.n) problems.push(`KOTLIN_LINES berubah: berkas sumber ${kt}, facts.json ${vals.KOTLIN_LINES.n}`);
+    }
+    if (vals.CSHARP_LINES && cs >= 0) {
+      recompute.push(`C# ${cs} vs ${vals.CSHARP_LINES.n}`);
+      if (cs !== vals.CSHARP_LINES.n) problems.push(`CSHARP_LINES berubah: berkas sumber ${cs}, facts.json ${vals.CSHARP_LINES.n}`);
+    }
+    // Jumlah pemeriksaan mandiri desktop hanya bisa dihitung dengan menjalankan perkakas
+    // .NET di Windows; PROLETARTECH_RUN_TESTS=1 menyalakannya untuk gerbang lokal.
+    if (process.env.PROLETARTECH_RUN_TESTS === "1" && process.platform === "win32") {
+      try {
+        const out = execSync("Run-Tests.bat", {
+          cwd: join(SRC, "desktop"), encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
+          env: { ...process.env, MSYS_NO_PATHCONV: "1" },
+        });
+        const pass = (out.match(/^PASS/gm) || []).length;
+        const fail = (out.match(/^FAIL/gm) || []).length;
+        recompute.push(`desktop PASS=${pass} FAIL=${fail}`);
+        if (fail > 0) problems.push(`pemeriksaan mandiri desktop punya ${fail} FAIL`);
+        if (vals.DESKTOP_CHECKS && pass !== vals.DESKTOP_CHECKS.n) {
+          problems.push(`DESKTOP_CHECKS berubah: dijalankan ${pass}, facts.json ${vals.DESKTOP_CHECKS.n}`);
+        }
+      } catch (e) {
+        problems.push(`pemeriksaan mandiri desktop gagal dijalankan: ${String(e.message).slice(0, 120)}`);
+      }
+    } else {
+      notes.push("DESKTOP_CHECKS tidak dijalankan ulang (butuh Windows + PROLETARTECH_RUN_TESTS=1).");
+    }
+  } else {
+    notes.push("angka sumber tidak dihitung ulang: PROLETARTECH_SRC tidak diisi.");
+  }
+  if (recompute.length) notes.push(`angka dihitung ulang: ${recompute.join("; ")}.`);
+
+  const htmlIndex = readFileSync(join(SITE, "index.html"), "utf8");
+  const statNums = [...htmlIndex.matchAll(/<div class="stat"><b>([\d.]+)<\/b>/g)].map((m) => m[1]);
+  const docPages = idx.filter((e) => (e.u || "").startsWith("/docs/")).length;
+  const auditPages = idx.filter((e) => (e.u || "").startsWith("/audit/")).length;
+  if (!statNums.includes(docPages.toLocaleString("id-ID"))) {
+    problems.push(`beranda tidak memuat jumlah dokumen ${docPages}`);
+  }
+  if (!statNums.includes(auditPages.toLocaleString("id-ID"))) {
+    problems.push(`beranda tidak memuat jumlah laporan audit ${auditPages}`);
+  }
+}
 
 console.log(`halaman HTML   : ${pages.length}`);
 console.log(`berkas _site   : ${files.length}`);
