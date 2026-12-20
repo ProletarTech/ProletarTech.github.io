@@ -66,6 +66,21 @@ py tools/validate_fixtures.py --verbose
 py tools/validate_datasets.py --verbose --demo
 ```
 
+Kedua validator itu menuntut dataset sintetis, sehingga terhadap tree pengembangan ia memang gagal:
+database kerja memuat identitas nyata dan aset pihak ketiga berada di tree yang sama. Kegagalannya
+signal batas, bukan bug. Untuk menjaga **angka pada dokumen** tetap benar, ada penjaga ketiga:
+
+```bat
+py tools/check_repo_claims.py --verbose
+```
+
+Guard itu menghitung ulang jumlah `@Test`, jumlah berkas tertrack, dan komposisi `ecm_database.json`
+dari source serta `git ls-files`, lalu menolak berkas tertrack berupa artefak build, bahan kunci, token
+nyata, atau path pengguna pada berkas yang belum diakui. Ia membuktikan dokumen tidak menulis angka
+usang; ia tidak menjalankan test dan tidak membuktikan sebuah arsip bersih. Pada repository pengembangan
+guard ini dijalankan otomatis setiap push, dan hijau di sana berarti dokumen cocok dengan source — bukan
+berarti test perangkat lulus.
+
 ```bash
 # pola yang tidak boleh muncul pada berkas yang dipublikasikan
 grep -rniE "BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|keystore|password[[:space:]]*=|api[_-]?key|bearer " .
