@@ -755,7 +755,7 @@ dan atribusi yang diperlukan.</p>` +
   await emitFile("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ` + urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${STAMP_DAY}</lastmod></url>`).join("\n") + "\n</urlset>\n");
-  await emitFile("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+  await emitFile("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\nSitemap: https://proletartech.github.io/Proletar-Sticker-Generator-UMKM/sitemap.xml\n`);
   await emitFile("404.html", layout({
     kind: "bare", url: "/404/", title: "Halaman tidak ditemukan",
     desc: "Halaman yang diminta tidak ada di dokumentasi ProletarTech. Gunakan daftar dokumentasi atau pencarian.",
